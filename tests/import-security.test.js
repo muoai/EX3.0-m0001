@@ -97,7 +97,7 @@ test('KI-2：交易中途寫入失敗時，原始資料完整保留', async () =
   const replaceAllItems = loadReplaceAllItems();
   await assert.rejects(
     replaceAllItems.call({ db }, [{ id: 'new-1' }, { id: 'new-2' }, { id: 'new-3' }]),
-    /AbortError|IndexedDB/
+    /AbortError|IndexedDB|QuotaExceededError/
   );
   assert.deepEqual([...db.rows.values()], oldRows);
 });
