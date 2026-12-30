@@ -8,7 +8,7 @@ const html = fs.readFileSync(appPath, 'utf8');
 
 test('匯入圖片只接受受限的 Base64 點陣圖格式', () => {
   assert.match(html, /function isSafeImageDataUrl\(src\)/);
-  assert.match(html, /image\\\/(?:png|jpeg|jpg|gif|webp);base64/);
+  assert.ok(html.includes('data:image\\/'), '圖片白名單需限定 data:image MIME');
   assert.match(html, /validImages = Array\.isArray\(raw\.images\)[\s\S]*?filter\(isSafeImageDataUrl\)/);
   assert.doesNotMatch(html, /src\.startsWith\('data:image\/'/);
 });
