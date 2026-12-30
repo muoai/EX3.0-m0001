@@ -1,0 +1,12 @@
+{
+  "name": "ex3-m0001",
+  "version": "1.2.0",
+  "private": true,
+  "description": "白山羊 EX 家庭物品管理系統 - EX3.0-m0001",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
