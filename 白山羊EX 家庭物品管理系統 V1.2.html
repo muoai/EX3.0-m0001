@@ -1369,11 +1369,22 @@
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             }
 
-            // 僅允許不含可執行內容的 Base64 點陣圖；SVG／HTML／外部 URL 一律拒絕。
+            // 僅接受 MIME 與檔案簽章一致的 Base64 點陣圖，避免 SVG 偽裝成 raster MIME。
             function isSafeImageDataUrl(src) {
-                return typeof src === 'string'
-                    && src.length <= 8 * 1024 * 1024
-                    && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(src);
+                if (typeof src !== 'string' || src.length > 8 * 1024 * 1024) return false;
+                const match = /^data:image\/(png|jpeg|jpg|gif|webp);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(src);
+                if (!match) return false;
+                try {
+                    const bytes = atob(match[2]);
+                    const mime = match[1].toLowerCase();
+                    if (mime === 'png') return bytes.startsWith('\x89PNG\r\n\x1a\n');
+                    if (mime === 'jpeg' || mime === 'jpg') return bytes.startsWith('\xff\xd8\xff');
+                    if (mime === 'gif') return bytes.startsWith('GIF87a') || bytes.startsWith('GIF89a');
+                    if (mime === 'webp') return bytes.startsWith('RIFF') && bytes.slice(8, 12) === 'WEBP';
+                    return false;
+                } catch (_) {
+                    return false;
+                }
             }
 
             // 匯入資料結構與型別正規化
@@ -1816,7 +1827,7 @@
                                 settled = true;
                                 resolve();
                             };
-                            tx.onerror = () => fail(tx.error);
+                            // 等待 abort，確保 IndexedDB 已完成回滾後才回報匯入失敗。
                             tx.onabort = () => fail(tx.error || new Error('IndexedDB 匯入交易已回滾'));
                             store.clear();
                             for (const item of items) {
