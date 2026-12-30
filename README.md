@@ -16,6 +16,8 @@
 
 目前程式以單一 HTML 檔案交付，包含頁面結構、樣式與應用邏輯。第一階段以文件、目錄規範、基礎自動化檢查建立維護基線；不在結構整理階段改寫既有應用。
 
+> ⚠️ 目前版本有已知安全缺陷：請勿匯入來源不明的備份檔。詳見 [路線圖](docs/roadmap.md)。
+
 ## 快速開始
 
 1. 下載或 Clone 本倉庫。
@@ -39,10 +41,13 @@ node --test
 │   ├── architecture/
 │   ├── decisions/
 │   ├── development/
-│   └── testing/
+│   ├── testing/
+│   └── roadmap.md
 ├── tests/
+│   └── helpers/
 ├── 白山羊EX 家庭物品管理系統 V1.2.html
 ├── CHANGELOG.md
+├── CLAUDE.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
@@ -52,6 +57,8 @@ node --test
 
 ## 維護文件
 
+- [路線圖與已知缺陷](docs/roadmap.md)
+- [AI 協作指引](CLAUDE.md)
 - [架構總覽](docs/architecture/overview.md)
 - [開發指南](docs/development/setup.md)
 - [測試策略](docs/testing/strategy.md)
