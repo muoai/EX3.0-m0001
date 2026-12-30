@@ -17,6 +17,7 @@
 ## 目前已涵蓋
 - `tests/domain.test.js`：HTML 跳脫、匯入資料正規化、到期日邊界。
 - `e2e/data-flows.spec.js`：新增後保留、JSON 匯出再匯入、加密備份還原與錯誤密碼。
+- `e2e/import-safety.spec.js`：圖片欄位注入、匯入與還原中途失敗的回復。
 
 `tests/helpers/app-source.js` 依函式名稱與縮排從 HTML 取出純函式；改名或調整縮排時需同步更新。
 

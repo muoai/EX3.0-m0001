@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+- 匯入資料的圖片欄位只接受 base64 資料網址，避免注入可執行內容。
+- JSON 匯入與加密還原改為單一交易寫入，失敗時保留原資料。
+
 ### Added
 - 建立專案 README、架構與開發文件。
 - 建立 Node.js 內建測試基線及 GitHub Actions 品質工作流程。

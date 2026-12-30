@@ -1373,7 +1373,7 @@
             function sanitizeItem(raw) {
                 if (!raw || typeof raw !== 'object') return null;
                 const validImages = Array.isArray(raw.images)
-                    ? raw.images.filter(src => typeof src === 'string' && src.startsWith('data:image/'))
+                    ? raw.images.filter(src => typeof src === 'string' && /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+\/]+={0,2}$/i.test(src))
                     : [];
                 return {
                     id: (typeof raw.id === 'string' && raw.id.trim()) ? raw.id.trim() : generateId(),
@@ -1769,6 +1769,22 @@
                         req.onerror = () => reject(req.error);
                     });
                 },
+                // 單一交易寫入多筆；任何一筆失敗即整批回復。replace 為 true 時先清空。
+                saveItems(items, { replace = false } = {}) {
+                    return new Promise((resolve, reject) => {
+                        const tx = this.db.transaction('items', 'readwrite');
+                        tx.oncomplete = () => resolve();
+                        tx.onabort = () => reject(tx.error || new Error('資料庫交易已中止'));
+                        try {
+                            const store = tx.objectStore('items');
+                            if (replace) store.clear();
+                            items.forEach(item => store.put(item));
+                        } catch (e) {
+                            tx.abort();
+                            reject(e);
+                        }
+                    });
+                },
                 deleteItem(id) {
                     return new Promise((resolve, reject) => {
                         const tx = this.db.transaction('items', 'readwrite');
@@ -1903,10 +1919,10 @@
 
                         if (data && Array.isArray(data.items)) {
                             const sanitized = data.items.map(sanitizeItem).filter(Boolean);
-                            await MUO_DB.clearAll();
-                            for (const item of sanitized) {
-                                await MUO_DB.saveItem(item);
+                            if (sanitized.length === 0 && data.items.length > 0) {
+                                throw new Error('備份內沒有可辨識的物品');
                             }
+                            await MUO_DB.saveItems(sanitized, { replace: true });
                             await MUO_UI.refreshFromDB();
                             MUO_Logger.log('解密匯入成功，更新項目數量: ' + sanitized.length);
                             showToast(`解密匯入成功（共 ${sanitized.length} 筆）！`, 'success');
@@ -2582,9 +2598,7 @@
                             throw new Error('JSON 根節點必須為陣列格式');
                         }
                         const sanitized = rawList.map(sanitizeItem).filter(Boolean);
-                        for (const item of sanitized) {
-                            await MUO_DB.saveItem(item);
-                        }
+                        await MUO_DB.saveItems(sanitized);
                         await this.refreshFromDB();
                         MUO_Logger.log('匯入一般 JSON 成功，項目數: ' + sanitized.length);
                         showToast(`JSON 匯入成功（共 ${sanitized.length} 筆）！`, 'success');
