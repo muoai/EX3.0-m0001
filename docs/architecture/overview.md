@@ -1,45 +1,36 @@
 # 架構總覽
 
-## 現況基線
+正式入口是根目錄唯一的 `白山羊EX *.html`：CSS、HTML、JavaScript 集中於一檔，腳本包在一個 IIFE 內。
 
-目前正式應用入口為根目錄的 `白山羊EX 家庭物品管理系統 V1.2.html`。它是單頁 HTML 應用，頁面、樣式與應用邏輯集中於同一檔案。此描述是目前倉庫可觀察到的交付形式，不代表已完成內部模組盤點。
+## 程式地圖（以名稱搜尋定位）
 
-## 架構方向
+| 名稱 | 責任 |
+|---|---|
+| `escapeHTML`、`sanitizeItem` | 輸出跳脫、匯入資料正規化（安全邊界） |
+| `safeGetStorage` / `safeSetStorage` | localStorage 包裝 |
+| `showToast`、`showConfirmDialog` | 提示與確認對話框 |
+| `MUO_TTS` | 語音朗讀 |
+| `MUO_EyeCare` | 字級、配色、行距等護眼設定 |
+| `MUO_Logger` | 運行日誌與匯出 |
+| `MUO_DB` | IndexedDB 存取 |
+| `MUO_Crypto` | `.muo` 加密匯出入 |
+| `MUO_Lightbox` | 圖片預覽 |
+| `MUO_Stats` | 分類與狀態圖表 |
+| `MUO_UI` | 啟動、事件、卡片渲染、CRUD、圖片壓縮、JSON 匯出入、清除 |
 
-採取漸進式演進，不為了目錄整齊而先拆分程式。未來可依責任逐步整理為：
+啟動：`DOMContentLoaded` → `MUO_UI.init()` → 護眼設定 → 開啟資料庫 → 綁定事件 → 渲染。
+`MUO_UI.itemsCache` 是畫面使用的記憶體副本。
 
-- `src/ui/`：畫面與互動呈現
-- `src/domain/`：物品、分類及資料規則
-- `src/storage/`：本機儲存、資料遷移與交易
-- `src/backup/`：匯入、匯出、加密備份與還原
-- `src/security/`：輸入驗證、內容清理及安全邊界
-- `tests/unit/`、`tests/integration/`：對應測試
+## 資料格式（相容性契約）
 
-只有在責任邊界與測試覆蓋足夠清楚後，才逐步移動既有程式碼。
+- IndexedDB：`MUO_Home_Inventory_DB` v1，store `items`，keyPath `id`
+- 物品欄位：`id, name, category, location, purchaseDate, expiryDate, price, stock, images[], updatedAt`
+  - 日期為 `YYYY-MM-DD` 或空字串；`images` 為 data URL（上傳時壓成 JPEG，長邊 1200px）
+- localStorage：`MUO_EYECARE_PREFS_V1`（護眼設定 JSON）、`MUO_MAX_SIZE`（單檔上限 MB）
+- JSON 匯出：物品陣列；匯入為合併（同 ID 覆蓋）
+- `.muo`：JSON `{ salt[16], iv[12], cipher[] }`，PBKDF2-SHA256 100,000 次 → AES-256-GCM
+  - 明文為 `{ version: "1.2", timestamp, items }`；匯入為**整庫取代**
 
-## 核心品質屬性
+## 演進方向
 
-1. **資料完整性：** 匯入失敗不得破壞既有資料。
-2. **可復原性：** 備份、還原及儲存錯誤需有明確結果。
-3. **安全性：** 外部匯入內容一律視為不可信任。
-4. **相容性：** 既有資料格式與已發布版本需有遷移策略。
-5. **可測試性：** 關鍵資料流程應能在自動化環境重現。
-6. **可維護性：** 每項重要設計與格式變更應留下文件及版本紀錄。
-
-## 資料流（目標概念）
-
-```text
-使用者操作
-   ↓
-介面與輸入驗證
-   ↓
-領域規則／資料模型
-   ↓
-儲存 Adapter
-   ↔
-匯入、匯出、備份與還原
-   ↓
-結果回饋與錯誤處理
-```
-
-此圖為目標責任分層，不應解讀為目前程式已具備相同模組。
+暫不拆檔。測試覆蓋足夠、且有維持「單檔交付」的建置方式後，再評估依 UI／資料規則／儲存／備份分層。
