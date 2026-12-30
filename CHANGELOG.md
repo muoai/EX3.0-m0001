@@ -18,7 +18,7 @@
 - 建立 Node.js 內建測試基線及 GitHub Actions 品質工作流程。
 - 建立貢獻、安全回報與 Issue／Pull Request 範本。
 
-- 行為測試：資料正規化、到期判斷、`.muo` 加密往返；已知缺陷以 `todo` 測試重現。
+- 行為測試：資料正規化、到期判斷、`.muo` 加密往返。
 - 程式地圖與資料格式文件、路線圖、`CLAUDE.md`、`.editorconfig`、`.gitattributes`。
 
 ### Changed

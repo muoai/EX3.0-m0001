@@ -14,6 +14,6 @@
 
 ## 流程
 1. 開分支，一次只做一件事。
-2. 修 Bug 先寫會失敗的測試；修復 `tests/known-issues.test.js` 的項目後移除 `todo`，移到對應測試檔。
-3. `node --test` 全部通過；改到畫面或儲存行為時，另外用真實瀏覽器確認。
+2. 修 Bug 先寫會失敗的測試；尚無法修復的缺陷記入 `docs/roadmap.md`。
+3. `node --test` 全部通過；改到畫面或儲存行為時，另跑 `npm run test:e2e`。
 4. 更新 `CHANGELOG.md` 與 `docs/roadmap.md`，開 PR。

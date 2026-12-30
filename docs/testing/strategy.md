@@ -1,15 +1,16 @@
 # 測試策略
 
-## 目前的自動化測試（`node --test`，零相依）
+## 目前的自動化測試
 
 | 檔案 | 範圍 |
 |---|---|
 | `tests/app-shell.test.js` | HTML 基本契約、版本一致 |
 | `tests/data-rules.test.js` | 跳脫、資料正規化、到期邊界 |
 | `tests/backup.test.js` | `.muo` 往返、錯誤密碼、毀損檔 |
-| `tests/known-issues.test.js` | 已知缺陷（`todo`） |
+| `tests/import-security.test.js` | 圖片驗證、整批替換交易 |
+| `e2e/*.spec.js`（`npm run test:e2e`） | 真實瀏覽器：儲存、匯出匯入、加密還原、注入與失敗回復 |
 
-`tests/helpers/load-app.js` 在 Node `vm` 中載入 HTML 內的真實腳本，以記憶體取代 IndexedDB、以假元素取代 DOM。因此**不涵蓋**真實的 IndexedDB 交易、畫面渲染與事件；這些日後以瀏覽器自動化補足。
+`tests/helpers/load-app.js` 在 Node `vm` 中載入 HTML 內的真實腳本，以記憶體取代 IndexedDB、以假元素取代 DOM。因此這部分**不涵蓋**真實的 IndexedDB 交易、畫面渲染與事件，由 `e2e/` 的 Playwright 測試補足。`node --test` 不需安裝套件。
 
 ## 高優先測試領域
 
