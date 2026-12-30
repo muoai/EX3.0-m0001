@@ -1787,6 +1787,21 @@
                         req.onerror = () => reject(req.error);
                     });
                 },
+                // 合併寫入多筆（不清空）：單一交易，任一筆失敗即整批回復。
+                saveItems(items) {
+                    return new Promise((resolve, reject) => {
+                        const tx = this.db.transaction('items', 'readwrite');
+                        tx.oncomplete = () => resolve();
+                        tx.onabort = () => reject(tx.error || new Error('資料庫交易已中止'));
+                        try {
+                            const store = tx.objectStore('items');
+                            items.forEach(item => store.put(item));
+                        } catch (e) {
+                            tx.abort();
+                            reject(e);
+                        }
+                    });
+                },
                 deleteItem(id) {
                     return new Promise((resolve, reject) => {
                         const tx = this.db.transaction('items', 'readwrite');
@@ -2643,9 +2658,7 @@
                             throw new Error('JSON 根節點必須為陣列格式');
                         }
                         const sanitized = rawList.map(sanitizeItem).filter(Boolean);
-                        for (const item of sanitized) {
-                            await MUO_DB.saveItem(item);
-                        }
+                        await MUO_DB.saveItems(sanitized);
                         await this.refreshFromDB();
                         MUO_Logger.log('匯入一般 JSON 成功，項目數: ' + sanitized.length);
                         showToast(`JSON 匯入成功（共 ${sanitized.length} 筆）！`, 'success');
