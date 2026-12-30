@@ -9,6 +9,8 @@
 - 建立 Node.js 內建測試基線及 GitHub Actions 品質工作流程。
 - 建立貢獻、安全回報與 Issue／Pull Request 範本。
 
+- 新增純函式單元測試與 Playwright 資料流程測試，CI 同步執行。
+
 ### Changed
 - 將倉庫維護流程整理為文件化、可追蹤的獨立專案流程。
 
