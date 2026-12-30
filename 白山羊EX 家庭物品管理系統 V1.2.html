@@ -1,0 +1,2632 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-theme="warm-gold">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>白山羊EX 家庭物品管理系統 V1.2</title>
+    <style>
+        :root {
+            --bg-primary: #FFFDF0;
+            --bg-secondary: #FFF3C4;
+            --surface-soft: #FFFDF8;
+            --accent-gold: #FFB300;
+            --accent-gold-dark: #FF8F00;
+            --accent-gold-light: #FFE082;
+            --text-dark: #1F2937;
+            --text-muted: #4B5563;
+            --card-bg: #FFFFFF;
+            --danger: #DC2626;
+            --danger-bg: #FEF2F2;
+            --danger-border: #FCA5A5;
+            --danger-text: #991B1B;
+            --warning: #D97706;
+            --warning-bg: #FFFBEB;
+            --warning-border: #FDE68A;
+            --warning-text: #92400E;
+            --success: #16A34A;
+            --chart-track: #E5E7EB;
+            --chart-label: #1F2937;
+            --chart-value: #B45309;
+            --focus-ring: rgba(255, 143, 0, 0.45);
+            --header-text: #FFFFFF;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow: 0 10px 25px -5px rgba(255, 179, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --font-scale: 1.5;
+            --line-height-base: 1.55;
+            --letter-spacing-base: 0em;
+            --tap-min: 46px;
+            --border-w: 3px;
+        }
+
+        /* 護眼配色主題：暖米紙 */
+        html[data-theme="paper"] {
+            --bg-primary: #F4EFE4;
+            --bg-secondary: #E7DEC8;
+            --surface-soft: #FAF6EC;
+            --accent-gold: #2E5A44;
+            --accent-gold-dark: #1F4030;
+            --accent-gold-light: #C6BFA8;
+            --text-dark: #1C1917;
+            --text-muted: #44403C;
+            --card-bg: #FCF9F2;
+            --danger: #B91C1C;
+            --danger-bg: #FDECEC;
+            --danger-border: #E5A0A0;
+            --danger-text: #7F1D1D;
+            --warning: #B45309;
+            --warning-bg: #FBF3DF;
+            --warning-border: #E2C585;
+            --warning-text: #78350F;
+            --success: #15803D;
+            --chart-track: #DDD5C2;
+            --chart-label: #1C1917;
+            --chart-value: #1F4030;
+            --focus-ring: rgba(46, 90, 68, 0.4);
+            --header-text: #FCF9F2;
+            --shadow: 0 6px 18px -4px rgba(28, 25, 23, 0.12);
+        }
+
+        /* 護眼配色主題：高對比黑黃 */
+        html[data-theme="high-contrast"] {
+            --bg-primary: #000000;
+            --bg-secondary: #1A1A00;
+            --surface-soft: #111111;
+            --accent-gold: #FFD400;
+            --accent-gold-dark: #FFE44D;
+            --accent-gold-light: #FFD400;
+            --text-dark: #FFFFFF;
+            --text-muted: #FDE047;
+            --card-bg: #0D0D0D;
+            --danger: #FF5252;
+            --danger-bg: #2A0000;
+            --danger-border: #FF5252;
+            --danger-text: #FFD6D6;
+            --warning: #FFD400;
+            --warning-bg: #241E00;
+            --warning-border: #FFD400;
+            --warning-text: #FFF3B0;
+            --success: #4ADE80;
+            --chart-track: #333333;
+            --chart-label: #FFFFFF;
+            --chart-value: #FFD400;
+            --focus-ring: rgba(255, 212, 0, 0.85);
+            --header-text: #000000;
+            --shadow: none;
+            --border-w: 4px;
+        }
+
+        /* 護眼配色主題：柔光深色 */
+        html[data-theme="dark-soft"] {
+            --bg-primary: #141B22;
+            --bg-secondary: #222D38;
+            --surface-soft: #1C252E;
+            --accent-gold: #F59E0B;
+            --accent-gold-dark: #FBBF24;
+            --accent-gold-light: #3D4C5C;
+            --text-dark: #F3F4F6;
+            --text-muted: #CBD5E1;
+            --card-bg: #1A232C;
+            --danger: #F87171;
+            --danger-bg: #3B1A1D;
+            --danger-border: #B91C1C;
+            --danger-text: #FECACA;
+            --warning: #FBBF24;
+            --warning-bg: #362812;
+            --warning-border: #B45309;
+            --warning-text: #FDE68A;
+            --success: #4ADE80;
+            --chart-track: #334155;
+            --chart-label: #F3F4F6;
+            --chart-value: #FBBF24;
+            --focus-ring: rgba(251, 191, 36, 0.55);
+            --header-text: #111827;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+        }
+
+        body.wide-leading {
+            --line-height-base: 1.9;
+            --letter-spacing-base: 0.04em;
+        }
+
+        body.bold-boost {
+            font-weight: 700;
+        }
+
+        body.bold-boost .card-meta,
+        body.bold-boost .file-count-notice,
+        body.bold-boost small,
+        body.bold-boost p,
+        body.bold-boost span,
+        body.bold-boost div {
+            font-weight: 700;
+        }
+
+        body.large-targets {
+            --tap-min: 54px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+        }
+
+        html {
+            font-size: 18px;
+            background-color: var(--bg-primary);
+            color: var(--text-dark);
+            line-height: var(--line-height-base);
+        }
+
+        body {
+            font-size: calc(1rem * var(--font-scale));
+            font-weight: 500;
+            line-height: var(--line-height-base);
+            letter-spacing: var(--letter-spacing-base);
+            padding: 20px;
+            max-width: 1440px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background-color: var(--bg-primary);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, label, strong, .btn, .badge-status, .card-title {
+            font-weight: 700;
+        }
+
+        /* 清楚的鍵盤 / 焦點提示（友善弱視與老花） */
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        label.file-upload-btn:focus-visible {
+            outline: 4px solid var(--accent-gold-dark);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 6px var(--focus-ring);
+        }
+
+        /* 標頭與導覽 */
+        header {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-dark) 100%);
+            color: var(--header-text);
+            padding: 22px 28px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: var(--border-w) solid var(--accent-gold-dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        html[data-theme="warm-gold"] header,
+        html[data-theme="paper"] header {
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+        }
+
+        html[data-theme="high-contrast"] header {
+            background: #FFD400;
+            color: #000000;
+            border-color: #FFFFFF;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .brand-logo {
+            background: #FFFFFF;
+            color: #1F2937;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
+            flex-shrink: 0;
+        }
+
+        .brand-sub {
+            font-size: 0.52em;
+            opacity: 0.95;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* 老花眼友善護眼工具列 */
+        .eyecare-bar {
+            background: var(--card-bg);
+            border: var(--border-w) solid var(--accent-gold-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 14px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .eyecare-bar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .eyecare-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.92em;
+            font-weight: 700;
+            color: var(--accent-gold-dark);
+        }
+
+        .eyecare-body {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 2px dashed var(--accent-gold-light);
+        }
+
+        .eyecare-bar.collapsed .eyecare-body {
+            display: none;
+        }
+
+        .eyecare-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            background: var(--surface-soft);
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--accent-gold-light);
+        }
+
+        .eyecare-label {
+            font-size: 0.78em;
+            font-weight: 700;
+            color: var(--text-dark);
+            white-space: nowrap;
+        }
+
+        .scale-badge {
+            min-width: 68px;
+            text-align: center;
+            font-size: 0.8em;
+            font-weight: 700;
+            color: var(--accent-gold-dark);
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+        }
+
+        .chip-btn {
+            font-size: 0.76em;
+            font-weight: 700;
+            padding: 8px 12px;
+            min-height: 44px;
+            border-radius: 8px;
+            border: 2px solid var(--accent-gold-light);
+            background: var(--card-bg);
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        body.large-targets .chip-btn {
+            min-height: 50px;
+            padding: 10px 14px;
+        }
+
+        .chip-btn:hover {
+            border-color: var(--accent-gold-dark);
+            background: var(--bg-secondary);
+        }
+
+        .chip-btn.active {
+            background: var(--accent-gold-dark);
+            color: var(--header-text);
+            border-color: var(--accent-gold-dark);
+        }
+
+        html[data-theme="high-contrast"] .chip-btn.active {
+            background: #FFD400;
+            color: #000000;
+            border-color: #FFFFFF;
+        }
+
+        .tts-rate-select {
+            width: auto !important;
+            min-width: 145px;
+            padding: 8px 12px !important;
+            min-height: 46px;
+            font-size: 0.76em !important;
+        }
+
+        /* 控制台與搜尋 */
+        .toolbar {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: var(--border-w) solid var(--accent-gold-light);
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-group {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            min-width: 240px;
+            flex-wrap: wrap;
+        }
+
+        .search-group input {
+            flex: 1;
+            min-width: 190px;
+        }
+
+        input[type="text"], input[type="number"], input[type="date"], input[type="password"], select, textarea {
+            font-size: 0.9em;
+            font-weight: 600;
+            padding: 12px 16px;
+            min-height: var(--tap-min);
+            border: var(--border-w) solid var(--accent-gold-light);
+            border-radius: var(--radius-md);
+            outline: none;
+            transition: all 0.2s ease;
+            width: 100%;
+            background-color: var(--surface-soft);
+            color: var(--text-dark);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-gold-dark);
+            box-shadow: 0 0 0 4px var(--focus-ring);
+            background-color: var(--card-bg);
+        }
+
+        /* 按鈕樣式 */
+        .btn {
+            font-size: 0.85em;
+            padding: 10px 18px;
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.08);
+            line-height: 1.25;
+            min-height: var(--tap-min);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.14);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, var(--accent-gold) 0%, var(--accent-gold-dark) 100%);
+            color: var(--header-text);
+            border-color: var(--accent-gold-dark);
+        }
+
+        html[data-theme="high-contrast"] .btn-primary {
+            background: #FFD400;
+            color: #000000;
+            border-color: #FFFFFF;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-secondary);
+            color: var(--text-dark);
+            border: 2px solid var(--accent-gold);
+        }
+
+        .btn-danger {
+            background: linear-gradient(180deg, #EF4444 0%, var(--danger) 100%);
+            color: #FFFFFF;
+            border-color: #B91C1C;
+        }
+
+        .btn-icon {
+            background: var(--surface-soft);
+            border: 2px solid var(--accent-gold-light);
+            color: var(--text-dark);
+            cursor: pointer;
+            font-size: 1em;
+            padding: 6px;
+            border-radius: 10px;
+            transition: background 0.2s ease, border-color 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: var(--tap-min);
+            min-height: var(--tap-min);
+            flex-shrink: 0;
+        }
+
+        .btn-icon:hover {
+            background-color: var(--bg-secondary);
+            border-color: var(--accent-gold-dark);
+        }
+
+        /* 自訂檔案上傳組件 */
+        .file-upload-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .file-input-hidden {
+            display: none !important;
+        }
+
+        .file-upload-btn {
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .file-count-notice {
+            font-size: 0.8em;
+            color: var(--text-muted);
+        }
+
+        /* 警示橫幅 */
+        .alert-banner {
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            background-color: var(--danger-bg);
+            border: var(--border-w) solid var(--danger-border);
+            color: var(--danger-text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.9em;
+        }
+
+        .alert-banner.warning {
+            background-color: var(--warning-bg);
+            border-color: var(--warning-border);
+            color: var(--warning-text);
+        }
+
+        .alert-banner-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        /* 物品卡片網格 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            border: var(--border-w) solid var(--accent-gold-light);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-gold);
+        }
+
+        .card-media {
+            position: relative;
+            height: 220px;
+            background-color: var(--bg-secondary);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .card-media img:hover {
+            transform: scale(1.05);
+        }
+
+        .no-img {
+            color: var(--text-muted);
+            font-size: 0.9em;
+        }
+
+        .badge-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.72em;
+            color: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+            z-index: 2;
+        }
+
+        .badge-expired {
+            background-color: var(--danger);
+            animation: pulse 1.8s infinite;
+        }
+
+        html[data-theme="high-contrast"] .badge-expired {
+            color: #000000;
+            border: 2px solid #FFFFFF;
+        }
+
+        .badge-warning {
+            background-color: #B45309;
+            color: #FFFFFF;
+        }
+
+        html[data-theme="high-contrast"] .badge-warning {
+            background-color: #FFD400;
+            color: #000000;
+            border: 2px solid #000000;
+        }
+
+        .badge-safe {
+            background-color: #15803D;
+            color: #FFFFFF;
+        }
+
+        html[data-theme="high-contrast"] .badge-safe {
+            background-color: #4ADE80;
+            color: #000000;
+            border: 2px solid #000000;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.72; }
+        }
+
+        .card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .card-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .card-title-text {
+            font-size: 1.12em;
+            font-weight: 700;
+            color: var(--accent-gold-dark);
+            word-break: break-word;
+            flex: 1;
+        }
+
+        .card-title-actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .card-meta {
+            font-size: 0.85em;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: var(--surface-soft);
+            padding: 14px;
+            border-radius: var(--radius-md);
+            border: 2px dashed var(--accent-gold-light);
+        }
+
+        .card-meta strong {
+            color: var(--text-dark);
+        }
+
+        .stock-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 2px solid var(--bg-secondary);
+        }
+
+        .stock-value {
+            font-size: 1.1em;
+            color: var(--accent-gold-dark);
+        }
+
+        .stock-btn-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-qty {
+            width: var(--tap-min);
+            height: var(--tap-min);
+            border-radius: 50%;
+            padding: 0;
+            font-size: 1.2em;
+            line-height: 1;
+        }
+
+        /* 模態視窗 (Modal) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow: hidden;
+            border: 4px solid var(--accent-gold);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-sm {
+            max-width: 500px;
+        }
+
+        .modal-header {
+            padding: 18px 24px;
+            background: var(--bg-secondary);
+            border-bottom: 3px solid var(--accent-gold-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .modal-body::-webkit-scrollbar {
+            width: 10px;
+        }
+        .modal-body::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 5px;
+        }
+        .modal-body::-webkit-scrollbar-thumb {
+            background: var(--accent-gold);
+            border-radius: 5px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            background: var(--surface-soft);
+            border-top: 2px solid var(--bg-secondary);
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .form-col {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* 圖片預覽 */
+        .preview-thumb {
+            position: relative;
+            width: 88px;
+            height: 88px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 3px solid var(--accent-gold);
+        }
+
+        .preview-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-remove-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: var(--danger);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 全螢幕 Lightbox 照片檢視器 */
+        .lightbox-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.94);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .lightbox-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lightbox-img {
+            max-width: 90vw;
+            max-height: 74vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+        }
+
+        .lightbox-controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .lightbox-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+            border: 3px solid #FFFFFF;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            font-size: 1.4em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .lightbox-btn:hover {
+            background: var(--accent-gold);
+            border-color: var(--accent-gold);
+            color: #000000;
+            transform: scale(1.08);
+        }
+
+        .lightbox-counter {
+            color: #FFFFFF;
+            font-size: 0.95em;
+            font-weight: 700;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.8em;
+            color: #FFFFFF;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid #FFFFFF;
+            border-radius: 50%;
+            width: 54px;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 統計與圖表區域 */
+        .stats-container {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            border: var(--border-w) solid var(--accent-gold-light);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .charts-wrapper {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: space-around;
+        }
+
+        .chart-box {
+            flex: 1;
+            min-width: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            background: var(--surface-soft);
+            padding: 18px;
+            border-radius: var(--radius-md);
+            border: 2px dashed var(--accent-gold-light);
+        }
+
+        /* 日誌輸出面板 */
+        .log-panel {
+            background: #1E293B;
+            color: #F8FAFC;
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.74em;
+            font-weight: 500;
+            max-height: 220px;
+            overflow-y: auto;
+            border: 3px solid #334155;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Toast 通知系統 */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 3000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 420px;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 16px 22px;
+            border-radius: var(--radius-md);
+            background: #1F2937;
+            color: #FFFFFF;
+            font-size: 0.88em;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+            border-left: 8px solid var(--accent-gold);
+            pointer-events: auto;
+            animation: slideIn 0.25s ease;
+        }
+
+        .toast.success { border-left-color: var(--success); }
+        .toast.error { border-left-color: var(--danger); background: #7F1D1D; }
+        .toast.warning { border-left-color: var(--warning); }
+
+        @keyframes slideIn {
+            from { transform: translateX(30px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 12px; }
+            header { flex-direction: column; align-items: flex-start; padding: 18px 20px; }
+            .toolbar { flex-direction: column; align-items: stretch; }
+            .eyecare-body { flex-direction: column; align-items: stretch; }
+            .eyecare-group { justify-content: flex-start; }
+            .toast-container { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+        }
+
+        /* 列印時自動隱藏操作工具列 */
+        @media print {
+            .eyecare-bar,
+            .header-actions,
+            .toolbar,
+            .btn,
+            .btn-icon,
+            .toast-container,
+            .modal-overlay,
+            .lightbox-overlay {
+                display: none !important;
+            }
+            body {
+                background: #FFFFFF !important;
+                color: #000000 !important;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body class="large-targets">
+
+    <!-- 標頭 -->
+    <header>
+        <div class="brand">
+            <div class="brand-logo" aria-hidden="true">🏠</div>
+            <div>
+                <div>白山羊EX 家庭物品管理系統 V1.2</div>
+                <div class="brand-sub">友善護眼 UI • V1.2 純離線強化版</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn btn-primary" id="btnAddNewItem">➕ 新增物品</button>
+            <button type="button" class="btn btn-secondary" id="btnOpenSettings">⚙️ 系統設定與備份</button>
+        </div>
+    </header>
+
+    <!-- 老花眼友善護眼控制條（可收合、記憶狀態） -->
+    <section class="eyecare-bar" id="eyecareBar" aria-label="老花眼友善護眼設定">
+        <div class="eyecare-bar-header">
+            <div class="eyecare-title">👓 老花眼友善護眼工具列</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="chip-btn" id="btnQuickSpeakAlerts" title="朗讀過期與即將到期提醒">🔊 朗讀提醒</button>
+                <button type="button" class="chip-btn" id="btnToggleEyecare" aria-expanded="true" aria-controls="eyecareBody">▲ 收合工具列</button>
+            </div>
+        </div>
+        <div class="eyecare-body" id="eyecareBody">
+            <!-- 字級縮放 -->
+            <div class="eyecare-group" role="group" aria-label="字級縮放">
+                <span class="eyecare-label">字級：</span>
+                <button type="button" class="chip-btn" id="btnFontDec" aria-label="縮小字級">A-</button>
+                <span class="scale-badge" id="fontScaleReadout">150%</span>
+                <button type="button" class="chip-btn" id="btnFontInc" aria-label="放大字級">A+</button>
+                <button type="button" class="chip-btn" data-font-preset="1.0">標準</button>
+                <button type="button" class="chip-btn" data-font-preset="1.25">稍大</button>
+                <button type="button" class="chip-btn" data-font-preset="1.5">大字</button>
+                <button type="button" class="chip-btn" data-font-preset="1.75">特大</button>
+                <button type="button" class="chip-btn" data-font-preset="2.0">超大</button>
+            </div>
+
+            <!-- 護眼配色 -->
+            <div class="eyecare-group" role="group" aria-label="護眼配色">
+                <span class="eyecare-label">配色：</span>
+                <button type="button" class="chip-btn" data-theme-choice="warm-gold">暖金</button>
+                <button type="button" class="chip-btn" data-theme-choice="paper">暖米紙</button>
+                <button type="button" class="chip-btn" data-theme-choice="high-contrast">高對比黑黃</button>
+                <button type="button" class="chip-btn" data-theme-choice="dark-soft">柔光深色</button>
+            </div>
+
+            <!-- 閱讀輔助開關 -->
+            <div class="eyecare-group" role="group" aria-label="閱讀輔助">
+                <span class="eyecare-label">輔助：</span>
+                <button type="button" class="chip-btn" id="btnToggleWideLeading" aria-pressed="false">↕ 行距加寬</button>
+                <button type="button" class="chip-btn" id="btnToggleBoldBoost" aria-pressed="false">𝐁 粗體增強</button>
+                <button type="button" class="chip-btn" id="btnToggleLargeTargets" aria-pressed="true">👆 大按鈕</button>
+            </div>
+
+            <!-- 語音朗讀控制 -->
+            <div class="eyecare-group" role="group" aria-label="語音朗讀">
+                <span class="eyecare-label">語速：</span>
+                <select id="ttsRateSelect" class="tts-rate-select" aria-label="朗讀語速">
+                    <option value="0.8">慢速 0.8x</option>
+                    <option value="1" selected>正常 1.0x</option>
+                    <option value="1.2">稍快 1.2x</option>
+                </select>
+                <button type="button" class="chip-btn" id="btnStopSpeak">⏹ 停止朗讀</button>
+                <button type="button" class="chip-btn" id="btnResetEyecare">↺ 重設</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 狀態警示橫幅 -->
+    <div id="alertBanners" aria-live="polite"></div>
+
+    <!-- 工具列：搜尋與篩選 -->
+    <div class="toolbar">
+        <div class="search-group">
+            <input type="text" id="searchInput" placeholder="🔍 搜尋物品名稱、分類或存放位置..." aria-label="搜尋物品">
+            <select id="categoryFilter" aria-label="分類篩選" style="max-width: 240px;">
+                <option value="ALL">全部分類</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <select id="statusFilter" aria-label="保存狀態篩選" style="max-width: 250px;">
+                <option value="ALL">全部保存狀態</option>
+                <option value="EXPIRED">🔴 已過期</option>
+                <option value="WARNING">🟡 即將到期</option>
+                <option value="SAFE">🟢 狀態正常</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 物品卡片展示區 -->
+    <div class="grid" id="itemsGrid"></div>
+
+    <!-- 統計圖表區 -->
+    <div class="stats-container">
+        <h3>📊 庫存數據統計</h3>
+        <div class="charts-wrapper">
+            <div class="chart-box">
+                <h4>分類數量統計</h4>
+                <div id="categoryChart" style="width:100%; display:flex; justify-content:center;"></div>
+            </div>
+            <div class="chart-box">
+                <h4>物品狀態分佈</h4>
+                <div id="statusChart" style="width:100%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 操作日誌 -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h3>📜 系統運行日誌</h3>
+        <button type="button" class="btn btn-secondary" id="btnExportLog" style="padding:8px 16px; font-size:0.8em;">📥 匯出日誌 TXT</button>
+    </div>
+    <div class="log-panel" id="logConsole"></div>
+
+    <!-- 新增 / 編輯物品 模態視窗 -->
+    <div class="modal-overlay" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="itemModalTitle">新增物品</h3>
+                <button type="button" class="btn-icon" data-close-modal="itemModal" aria-label="關閉視窗">✖</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="itemId">
+                <div>
+                    <label for="itemName">物品名稱 *</label>
+                    <input type="text" id="itemName" placeholder="例如：鮮乳、衛生紙、綜合維他命">
+                </div>
+                <div class="form-row">
+                    <div class="form-col">
+                        <label for="itemCategory">分類 *</label>
+                        <input type="text" id="itemCategory" placeholder="食品、日用品、藥品..." list="categoryList">
+                        <datalist id="categoryList"></datalist>
+                    </div>
+                    <div class="form-col">
+                        <label for="itemLocation">存放位置</label>
+                        <input type="text" id="itemLocation" placeholder="客廳、廚房冰箱、主臥室">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-col">
+                        <label for="itemPurchaseDate">買入日期</label>
+                        <input type="date" id="itemPurchaseDate">
+                    </div>
+                    <div class="form-col">
+                        <label for="itemExpiryDate">有效保存期限</label>
+                        <input type="date" id="itemExpiryDate">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-col">
+                        <label for="itemPrice">價格 (TWD)</label>
+                        <input type="number" id="itemPrice" min="0" step="1" placeholder="0">
+                    </div>
+                    <div class="form-col">
+                        <label for="itemStock">目前庫存量 *</label>
+                        <input type="number" id="itemStock" min="0" step="1" value="1">
+                    </div>
+                </div>
+                <div>
+                    <label for="itemImages">上傳照片 (支援批量上傳，自動壓縮)</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="itemImages" multiple accept="image/*" class="file-input-hidden">
+                        <label for="itemImages" class="btn btn-primary file-upload-btn" tabindex="0">
+                            📷 選擇照片上傳
+                        </label>
+                        <span id="fileCountNotice" class="file-count-notice">尚未選擇照片</span>
+                    </div>
+                    <div id="imagePreviewContainer" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-modal="itemModal">取消</button>
+                <button type="button" class="btn btn-primary" id="btnSaveItem">儲存物品資料</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 系統設定與加密備份 模態視窗 -->
+    <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="settingsModalTitle">⚙️ 系統設定與安全數據備份</h3>
+                <button type="button" class="btn-icon" data-close-modal="settingsModal" aria-label="關閉視窗">✖</button>
+            </div>
+            <div class="modal-body">
+                <div>
+                    <label for="maxFileSizeInput">檔案上傳單檔上限 (MB)</label>
+                    <input type="number" id="maxFileSizeInput" value="64" min="1" max="500">
+                    <small style="color:var(--text-muted); display:block; margin-top:4px;">預設 64MB（有效範圍 1~500MB），超過此大小的照片將自動拒絕處理。</small>
+                </div>
+                <hr style="border:none; border-top:2px solid var(--accent-gold-light);">
+                <div>
+                    <label for="cryptoPassword">AES-256-GCM 硬體級加密密碼</label>
+                    <input type="password" id="cryptoPassword" placeholder="輸入加密/解密專用密碼">
+                </div>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" id="btnExportMuo" style="flex:1;">🔒 加密匯出 (.muo)</button>
+                    <button type="button" class="btn btn-secondary" id="btnTriggerImportMuo" style="flex:1;">🔓 解密匯入 (.muo)</button>
+                    <input type="file" id="importMuoFile" accept=".muo" class="file-input-hidden">
+                </div>
+                <hr style="border:none; border-top:2px solid var(--accent-gold-light);">
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary" id="btnExportJson" style="flex:1;">📄 一般 JSON 匯出</button>
+                    <button type="button" class="btn btn-secondary" id="btnTriggerImportJson" style="flex:1;">📂 一般 JSON 匯入</button>
+                    <input type="file" id="importJsonFile" accept=".json" class="file-input-hidden">
+                </div>
+                <hr style="border:none; border-top:2px solid var(--accent-gold-light);">
+                <div>
+                    <button type="button" class="btn btn-danger" id="btnNuclearWipe" style="width:100%;">💥 一鍵清除 (清除全庫資料與設定)</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-modal="settingsModal">關閉</button>
+                <button type="button" class="btn btn-primary" id="btnSaveSettings">儲存設定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 站內確認對話框 -->
+    <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3 id="confirmModalTitle">操作確認</h3>
+                <button type="button" class="btn-icon" id="btnConfirmCancelX" aria-label="關閉視窗">✖</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmModalMessage" style="font-size:0.95em; color:var(--text-dark);"></p>
+                <div id="confirmKeywordWrapper" style="display:none;">
+                    <label for="confirmKeywordInput" id="confirmKeywordLabel" style="font-size:0.85em; color:var(--danger); display:block; margin-bottom:6px;"></label>
+                    <input type="text" id="confirmKeywordInput" placeholder="請輸入確認關鍵字">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btnConfirmCancel">取消</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmOk">確定執行</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全螢幕 Lightbox 預覽視窗 -->
+    <div class="lightbox-overlay" id="lightboxOverlay" role="dialog" aria-modal="true" aria-label="圖片放大預覽">
+        <button type="button" class="lightbox-close" id="btnLightboxClose" aria-label="關閉預覽">✖</button>
+        <img id="lightboxImage" class="lightbox-img" src="" alt="圖片放大預覽">
+        <div class="lightbox-controls">
+            <button type="button" class="lightbox-btn" id="btnLightboxPrev" aria-label="上一張">◄</button>
+            <span class="lightbox-counter" id="lightboxCounter">1 / 1</span>
+            <button type="button" class="lightbox-btn" id="btnLightboxNext" aria-label="下一張">►</button>
+        </div>
+    </div>
+
+    <!-- Toast 通知容器 -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // 安全性工具：HTML 特殊字元跳脫
+            function escapeHTML(str) {
+                if (str === null || str === undefined) return '';
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            // 安全讀取 / 寫入 localStorage
+            function safeGetStorage(key, fallback = null) {
+                try {
+                    const val = localStorage.getItem(key);
+                    return val === null ? fallback : val;
+                } catch (e) {
+                    return fallback;
+                }
+            }
+
+            function safeSetStorage(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                } catch (e) {
+                    MUO_Logger.log('儲存 localStorage 設定受限: ' + e.message);
+                }
+            }
+
+            // 產生高唯一性 ID
+            function generateId() {
+                if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                    return 'item_' + crypto.randomUUID();
+                }
+                return 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+            }
+
+            // 防抖函式
+            function debounce(fn, delay = 200) {
+                let timer = null;
+                return function (...args) {
+                    clearTimeout(timer);
+                    timer = setTimeout(() => fn.apply(this, args), delay);
+                };
+            }
+
+            // 安全下載 Blob 並自動釋放 ObjectURL
+            function downloadBlob(blob, filename) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }
+
+            // 匯入資料結構與型別正規化
+            function sanitizeItem(raw) {
+                if (!raw || typeof raw !== 'object') return null;
+                const validImages = Array.isArray(raw.images)
+                    ? raw.images.filter(src => typeof src === 'string' && src.startsWith('data:image/'))
+                    : [];
+                return {
+                    id: (typeof raw.id === 'string' && raw.id.trim()) ? raw.id.trim() : generateId(),
+                    name: String(raw.name || '未命名物品').trim() || '未命名物品',
+                    category: String(raw.category || '未分類').trim() || '未分類',
+                    location: String(raw.location || '未設定').trim() || '未設定',
+                    purchaseDate: typeof raw.purchaseDate === 'string' ? raw.purchaseDate : '',
+                    expiryDate: typeof raw.expiryDate === 'string' ? raw.expiryDate : '',
+                    price: Math.max(0, Number(raw.price) || 0),
+                    stock: Math.max(0, parseInt(raw.stock, 10) || 0),
+                    images: validImages,
+                    updatedAt: Number(raw.updatedAt) || Date.now()
+                };
+            }
+
+            // 站內 Toast 提示系統
+            function showToast(message, type = 'info', duration = 3400) {
+                const container = document.getElementById('toastContainer');
+                if (!container) return;
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.25s ease';
+                    setTimeout(() => toast.remove(), 250);
+                }, duration);
+            }
+
+            // 站內確認對話框
+            function showConfirmDialog({ title = '操作確認', message, confirmText = '確定', requiredKeyword = '' }) {
+                return new Promise((resolve) => {
+                    const modal = document.getElementById('confirmModal');
+                    const titleEl = document.getElementById('confirmModalTitle');
+                    const msgEl = document.getElementById('confirmModalMessage');
+                    const kwWrapper = document.getElementById('confirmKeywordWrapper');
+                    const kwLabel = document.getElementById('confirmKeywordLabel');
+                    const kwInput = document.getElementById('confirmKeywordInput');
+                    const btnOk = document.getElementById('btnConfirmOk');
+                    const btnCancel = document.getElementById('btnConfirmCancel');
+                    const btnCancelX = document.getElementById('btnConfirmCancelX');
+
+                    titleEl.textContent = title;
+                    msgEl.textContent = message;
+                    btnOk.textContent = confirmText;
+
+                    if (requiredKeyword) {
+                        kwWrapper.style.display = 'block';
+                        kwLabel.textContent = `請輸入「${requiredKeyword}」以確認執行：`;
+                        kwInput.value = '';
+                        btnOk.disabled = true;
+                    } else {
+                        kwWrapper.style.display = 'none';
+                        btnOk.disabled = false;
+                    }
+
+                    const onInput = () => {
+                        if (requiredKeyword) {
+                            btnOk.disabled = kwInput.value.trim() !== requiredKeyword;
+                        }
+                    };
+
+                    const cleanup = (result) => {
+                        modal.classList.remove('active');
+                        btnOk.removeEventListener('click', onOk);
+                        btnCancel.removeEventListener('click', onCancel);
+                        btnCancelX.removeEventListener('click', onCancel);
+                        kwInput.removeEventListener('input', onInput);
+                        resolve(result);
+                    };
+
+                    const onOk = () => cleanup(true);
+                    const onCancel = () => cleanup(false);
+
+                    btnOk.addEventListener('click', onOk);
+                    btnCancel.addEventListener('click', onCancel);
+                    btnCancelX.addEventListener('click', onCancel);
+                    kwInput.addEventListener('input', onInput);
+
+                    modal.classList.add('active');
+                    if (requiredKeyword) setTimeout(() => kwInput.focus(), 50);
+                });
+            }
+
+            // 離線語音朗讀模組 (老花眼友善)
+            const MUO_TTS = {
+                rate: 1.0,
+                isSupported() {
+                    return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+                },
+                speak(text) {
+                    if (!this.isSupported()) {
+                        showToast('目前瀏覽器不支援語音朗讀功能', 'warning');
+                        return;
+                    }
+                    const cleanText = String(text || '').trim();
+                    if (!cleanText) return;
+                    try {
+                        window.speechSynthesis.cancel();
+                        const utter = new SpeechSynthesisUtterance(cleanText);
+                        utter.lang = 'zh-TW';
+                        utter.rate = this.rate;
+                        window.speechSynthesis.speak(utter);
+                    } catch (e) {
+                        showToast('語音朗讀啟動失敗：' + e.message, 'error');
+                    }
+                },
+                stop() {
+                    if (!this.isSupported()) return;
+                    try {
+                        window.speechSynthesis.cancel();
+                    } catch (e) {
+                        // 忽略停止異常
+                    }
+                },
+                speakItem(item) {
+                    const status = MUO_UI.getExpiryStatus(item.expiryDate);
+                    const statusPlain = status.text.replace(/[🔴🟡🟢]/g, '').trim();
+                    const expiryText = item.expiryDate ? `保存期限 ${item.expiryDate}` : '無期限';
+                    const msg = `${item.name}。分類 ${item.category}。位置 ${item.location}。庫存 ${item.stock}。${expiryText}。${statusPlain}。價格新台幣 ${item.price} 元。`;
+                    this.speak(msg);
+                    showToast(`正在朗讀「${item.name}」`, 'info', 2000);
+                },
+                speakAlerts(items) {
+                    const expired = items.filter(i => MUO_UI.getExpiryStatus(i.expiryDate).code === 'EXPIRED');
+                    const warning = items.filter(i => MUO_UI.getExpiryStatus(i.expiryDate).code === 'WARNING');
+                    if (expired.length === 0 && warning.length === 0) {
+                        this.speak(`目前共有 ${items.length} 項家庭物品，全部狀態正常，沒有過期或即將到期的物品。`);
+                        showToast('目前沒有過期或即將到期物品', 'success', 2400);
+                        return;
+                    }
+                    const parts = [];
+                    if (expired.length > 0) {
+                        parts.push(`注意，有 ${expired.length} 項物品已過期：${expired.map(i => i.name).join('、')}。`);
+                    }
+                    if (warning.length > 0) {
+                        parts.push(`提醒，有 ${warning.length} 項物品七天內即將到期：${warning.map(i => i.name).join('、')}。`);
+                    }
+                    this.speak(parts.join(''));
+                    showToast('正在朗讀到期提醒摘要', 'info', 2400);
+                }
+            };
+
+            // 老花眼友善護眼設定模組
+            const MUO_EyeCare = {
+                storageKey: 'MUO_EYECARE_PREFS_V1',
+                defaults: {
+                    fontScale: 1.5,
+                    theme: 'warm-gold',
+                    wideLeading: false,
+                    boldBoost: false,
+                    largeTargets: true,
+                    collapsed: false,
+                    ttsRate: 1.0
+                },
+                state: null,
+
+                init() {
+                    this.state = { ...this.defaults };
+                    const savedRaw = safeGetStorage(this.storageKey);
+                    if (savedRaw) {
+                        try {
+                            const parsed = JSON.parse(savedRaw);
+                            if (parsed && typeof parsed === 'object') {
+                                this.state = {
+                                    fontScale: Math.min(2.2, Math.max(0.9, Number(parsed.fontScale) || this.defaults.fontScale)),
+                                    theme: ['warm-gold', 'paper', 'high-contrast', 'dark-soft'].includes(parsed.theme) ? parsed.theme : this.defaults.theme,
+                                    wideLeading: Boolean(parsed.wideLeading),
+                                    boldBoost: Boolean(parsed.boldBoost),
+                                    largeTargets: parsed.largeTargets === undefined ? this.defaults.largeTargets : Boolean(parsed.largeTargets),
+                                    collapsed: Boolean(parsed.collapsed),
+                                    ttsRate: [0.8, 1.0, 1.2].includes(Number(parsed.ttsRate)) ? Number(parsed.ttsRate) : 1.0
+                                };
+                            }
+                        } catch (e) {
+                            this.state = { ...this.defaults };
+                        }
+                    }
+                    this.apply(false);
+                    this.bindEvents();
+                },
+
+                save() {
+                    safeSetStorage(this.storageKey, JSON.stringify(this.state));
+                },
+
+                apply(rerenderCharts = true) {
+                    const root = document.documentElement;
+                    const body = document.body;
+
+                    root.style.setProperty('--font-scale', String(this.state.fontScale));
+                    root.setAttribute('data-theme', this.state.theme);
+
+                    body.classList.toggle('wide-leading', this.state.wideLeading);
+                    body.classList.toggle('bold-boost', this.state.boldBoost);
+                    body.classList.toggle('large-targets', this.state.largeTargets);
+
+                    const bar = document.getElementById('eyecareBar');
+                    const toggleBtn = document.getElementById('btnToggleEyecare');
+                    bar.classList.toggle('collapsed', this.state.collapsed);
+                    toggleBtn.setAttribute('aria-expanded', String(!this.state.collapsed));
+                    toggleBtn.textContent = this.state.collapsed ? '▼ 展開護眼設定' : '▲ 收合工具列';
+
+                    const pct = Math.round(this.state.fontScale * 100);
+                    document.getElementById('fontScaleReadout').textContent = `${pct}%`;
+
+                    document.querySelectorAll('[data-font-preset]').forEach(btn => {
+                        const val = Number(btn.dataset.fontPreset);
+                        btn.classList.toggle('active', Math.abs(val - this.state.fontScale) < 0.01);
+                    });
+
+                    document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+                        btn.classList.toggle('active', btn.dataset.themeChoice === this.state.theme);
+                    });
+
+                    const wideBtn = document.getElementById('btnToggleWideLeading');
+                    wideBtn.classList.toggle('active', this.state.wideLeading);
+                    wideBtn.setAttribute('aria-pressed', String(this.state.wideLeading));
+
+                    const boldBtn = document.getElementById('btnToggleBoldBoost');
+                    boldBtn.classList.toggle('active', this.state.boldBoost);
+                    boldBtn.setAttribute('aria-pressed', String(this.state.boldBoost));
+
+                    const targetBtn = document.getElementById('btnToggleLargeTargets');
+                    targetBtn.classList.toggle('active', this.state.largeTargets);
+                    targetBtn.setAttribute('aria-pressed', String(this.state.largeTargets));
+
+                    MUO_TTS.rate = this.state.ttsRate;
+                    document.getElementById('ttsRateSelect').value = String(this.state.ttsRate);
+
+                    if (rerenderCharts && MUO_UI.itemsCache) {
+                        MUO_Stats.renderCharts(MUO_UI.itemsCache);
+                    }
+                },
+
+                setFontScale(nextScale) {
+                    const clamped = Math.round(Math.min(2.2, Math.max(0.9, nextScale)) * 100) / 100;
+                    this.state.fontScale = clamped;
+                    this.save();
+                    this.apply(false);
+                },
+
+                bindEvents() {
+                    document.getElementById('btnToggleEyecare').addEventListener('click', () => {
+                        this.state.collapsed = !this.state.collapsed;
+                        this.save();
+                        this.apply(false);
+                    });
+
+                    document.getElementById('btnFontDec').addEventListener('click', () => {
+                        this.setFontScale(this.state.fontScale - 0.15);
+                    });
+
+                    document.getElementById('btnFontInc').addEventListener('click', () => {
+                        this.setFontScale(this.state.fontScale + 0.15);
+                    });
+
+                    document.querySelectorAll('[data-font-preset]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            this.setFontScale(Number(btn.dataset.fontPreset));
+                        });
+                    });
+
+                    document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            this.state.theme = btn.dataset.themeChoice;
+                            this.save();
+                            this.apply(true);
+                        });
+                    });
+
+                    document.getElementById('btnToggleWideLeading').addEventListener('click', () => {
+                        this.state.wideLeading = !this.state.wideLeading;
+                        this.save();
+                        this.apply(false);
+                    });
+
+                    document.getElementById('btnToggleBoldBoost').addEventListener('click', () => {
+                        this.state.boldBoost = !this.state.boldBoost;
+                        this.save();
+                        this.apply(false);
+                    });
+
+                    document.getElementById('btnToggleLargeTargets').addEventListener('click', () => {
+                        this.state.largeTargets = !this.state.largeTargets;
+                        this.save();
+                        this.apply(false);
+                    });
+
+                    document.getElementById('ttsRateSelect').addEventListener('change', (e) => {
+                        const rate = Number(e.target.value) || 1.0;
+                        this.state.ttsRate = rate;
+                        MUO_TTS.rate = rate;
+                        this.save();
+                    });
+
+                    document.getElementById('btnQuickSpeakAlerts').addEventListener('click', () => {
+                        MUO_TTS.speakAlerts(MUO_UI.itemsCache);
+                    });
+
+                    document.getElementById('btnStopSpeak').addEventListener('click', () => {
+                        MUO_TTS.stop();
+                        showToast('已停止語音朗讀', 'info', 1600);
+                    });
+
+                    document.getElementById('btnResetEyecare').addEventListener('click', () => {
+                        this.state = { ...this.defaults };
+                        this.save();
+                        this.apply(true);
+                        showToast('已重設為預設護眼設定', 'success', 2000);
+                    });
+                }
+            };
+
+            // 系統運行日誌
+            const MUO_Logger = {
+                logs: [],
+                maxLogs: 1000,
+                maxDomNodes: 200,
+                log(msg) {
+                    const now = new Date();
+                    const timestamp = `${now.getFullYear()}年${String(now.getMonth() + 1).padStart(2, '0')}月${String(now.getDate()).padStart(2, '0')}日 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                    const logItem = `[${timestamp}] ${msg}`;
+                    this.logs.push(logItem);
+                    if (this.logs.length > this.maxLogs) {
+                        this.logs.shift();
+                    }
+
+                    const consoleEl = document.getElementById('logConsole');
+                    if (consoleEl) {
+                        const div = document.createElement('div');
+                        div.textContent = logItem;
+                        consoleEl.appendChild(div);
+                        while (consoleEl.children.length > this.maxDomNodes) {
+                            consoleEl.firstElementChild.remove();
+                        }
+                        consoleEl.scrollTop = consoleEl.scrollHeight;
+                    }
+                },
+                exportTxt() {
+                    try {
+                        const blob = new Blob([this.logs.join('\n')], { type: 'text/plain;charset=utf-8' });
+                        downloadBlob(blob, `MUO_Log_${Date.now()}.txt`);
+                        this.log('已成功匯出運行日誌 TXT。');
+                        showToast('日誌匯出成功！', 'success');
+                    } catch (e) {
+                        showToast('匯出日誌失敗: ' + e.message, 'error');
+                    }
+                }
+            };
+
+            // IndexedDB 資料層
+            const MUO_DB = {
+                dbName: 'MUO_Home_Inventory_DB',
+                version: 1,
+                db: null,
+                init() {
+                    return new Promise((resolve, reject) => {
+                        const request = indexedDB.open(this.dbName, this.version);
+                        request.onupgradeneeded = (e) => {
+                            const db = e.target.result;
+                            if (!db.objectStoreNames.contains('items')) {
+                                db.createObjectStore('items', { keyPath: 'id' });
+                            }
+                        };
+                        request.onsuccess = (e) => {
+                            this.db = e.target.result;
+                            MUO_Logger.log('IndexedDB 資料庫初始化成功。');
+                            resolve(this.db);
+                        };
+                        request.onerror = (e) => {
+                            MUO_Logger.log('IndexedDB 初始化失敗: ' + e.target.error);
+                            reject(e.target.error);
+                        };
+                    });
+                },
+                getAllItems() {
+                    return new Promise((resolve, reject) => {
+                        const tx = this.db.transaction('items', 'readonly');
+                        const store = tx.objectStore('items');
+                        const req = store.getAll();
+                        req.onsuccess = () => resolve(req.result || []);
+                        req.onerror = () => reject(req.error);
+                    });
+                },
+                saveItem(item) {
+                    return new Promise((resolve, reject) => {
+                        const tx = this.db.transaction('items', 'readwrite');
+                        const store = tx.objectStore('items');
+                        const req = store.put(item);
+                        req.onsuccess = () => resolve(req.result);
+                        req.onerror = () => reject(req.error);
+                    });
+                },
+                deleteItem(id) {
+                    return new Promise((resolve, reject) => {
+                        const tx = this.db.transaction('items', 'readwrite');
+                        const store = tx.objectStore('items');
+                        const req = store.delete(id);
+                        req.onsuccess = () => resolve();
+                        req.onerror = () => reject(req.error);
+                    });
+                },
+                clearAll() {
+                    return new Promise((resolve, reject) => {
+                        const tx = this.db.transaction('items', 'readwrite');
+                        const store = tx.objectStore('items');
+                        const req = store.clear();
+                        req.onsuccess = () => resolve();
+                        req.onerror = () => reject(req.error);
+                    });
+                }
+            };
+
+            // AES-256-GCM 加密備份模組
+            const MUO_Crypto = {
+                isBusy: false,
+                setBusy(busy) {
+                    this.isBusy = busy;
+                    document.getElementById('btnExportMuo').disabled = busy;
+                    document.getElementById('btnTriggerImportMuo').disabled = busy;
+                },
+                async getKey(password, salt) {
+                    const enc = new TextEncoder();
+                    const keyMaterial = await crypto.subtle.importKey(
+                        'raw',
+                        enc.encode(password),
+                        'PBKDF2',
+                        false,
+                        ['deriveKey']
+                    );
+                    return crypto.subtle.deriveKey(
+                        {
+                            name: 'PBKDF2',
+                            salt: salt,
+                            iterations: 100000,
+                            hash: 'SHA-256'
+                        },
+                        keyMaterial,
+                        { name: 'AES-GCM', length: 256 },
+                        false,
+                        ['encrypt', 'decrypt']
+                    );
+                },
+                async exportEncryptedMuo() {
+                    if (this.isBusy) return;
+                    const pwd = document.getElementById('cryptoPassword').value;
+                    if (!pwd) {
+                        showToast('請先輸入加密密碼！', 'warning');
+                        return;
+                    }
+                    this.setBusy(true);
+                    try {
+                        const items = MUO_UI.itemsCache;
+                        const jsonData = JSON.stringify({
+                            version: '1.2',
+                            timestamp: Date.now(),
+                            items: items
+                        });
+
+                        const salt = crypto.getRandomValues(new Uint8Array(16));
+                        const iv = crypto.getRandomValues(new Uint8Array(12));
+                        const key = await this.getKey(pwd, salt);
+
+                        const enc = new TextEncoder();
+                        const encryptedContent = await crypto.subtle.encrypt(
+                            { name: 'AES-GCM', iv: iv },
+                            key,
+                            enc.encode(jsonData)
+                        );
+
+                        const payload = {
+                            salt: Array.from(salt),
+                            iv: Array.from(iv),
+                            cipher: Array.from(new Uint8Array(encryptedContent))
+                        };
+
+                        const blob = new Blob([JSON.stringify(payload)], { type: 'application/octet-stream' });
+                        downloadBlob(blob, `MUO_Backup_${Date.now()}.muo`);
+
+                        MUO_Logger.log('成功匯出 AES-256 加密檔 (.muo)。');
+                        showToast('加密備份匯出成功！', 'success');
+                    } catch (e) {
+                        MUO_Logger.log('加密匯出失敗: ' + e.message);
+                        showToast('加密匯出失敗：' + e.message, 'error');
+                    } finally {
+                        this.setBusy(false);
+                    }
+                },
+                async importEncryptedMuo(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    if (this.isBusy) {
+                        event.target.value = '';
+                        return;
+                    }
+                    const pwd = document.getElementById('cryptoPassword').value;
+                    if (!pwd) {
+                        showToast('請輸入解密密碼！', 'warning');
+                        event.target.value = '';
+                        return;
+                    }
+
+                    this.setBusy(true);
+                    try {
+                        const text = await file.text();
+                        const payload = JSON.parse(text);
+
+                        if (!Array.isArray(payload.salt) || !Array.isArray(payload.iv) || !Array.isArray(payload.cipher)) {
+                            throw new Error('加密檔案格式毀損');
+                        }
+
+                        const salt = new Uint8Array(payload.salt);
+                        const iv = new Uint8Array(payload.iv);
+                        const cipher = new Uint8Array(payload.cipher);
+
+                        const key = await this.getKey(pwd, salt);
+                        const decrypted = await crypto.subtle.decrypt(
+                            { name: 'AES-GCM', iv: iv },
+                            key,
+                            cipher
+                        );
+
+                        const dec = new TextDecoder();
+                        const data = JSON.parse(dec.decode(decrypted));
+
+                        if (data && Array.isArray(data.items)) {
+                            const sanitized = data.items.map(sanitizeItem).filter(Boolean);
+                            await MUO_DB.clearAll();
+                            for (const item of sanitized) {
+                                await MUO_DB.saveItem(item);
+                            }
+                            await MUO_UI.refreshFromDB();
+                            MUO_Logger.log('解密匯入成功，更新項目數量: ' + sanitized.length);
+                            showToast(`解密匯入成功（共 ${sanitized.length} 筆）！`, 'success');
+                            MUO_UI.closeModal('settingsModal');
+                        } else {
+                            throw new Error('無效的資料格式');
+                        }
+                    } catch (e) {
+                        MUO_Logger.log('解密匯入失敗 (密碼錯誤或檔案毀損): ' + e.message);
+                        showToast('解密匯入失敗，請確認密碼與檔案是否正確！', 'error');
+                    } finally {
+                        event.target.value = '';
+                        this.setBusy(false);
+                    }
+                }
+            };
+
+            // 全螢幕圖片預覽
+            const MUO_Lightbox = {
+                images: [],
+                currentIndex: 0,
+                open(imageList, index = 0) {
+                    if (!Array.isArray(imageList) || imageList.length === 0) return;
+                    this.images = imageList;
+                    this.currentIndex = Math.max(0, Math.min(index, imageList.length - 1));
+                    this.updateView();
+                    document.getElementById('lightboxOverlay').classList.add('active');
+                },
+                close() {
+                    document.getElementById('lightboxOverlay').classList.remove('active');
+                },
+                updateView() {
+                    const imgEl = document.getElementById('lightboxImage');
+                    const counterEl = document.getElementById('lightboxCounter');
+                    imgEl.src = this.images[this.currentIndex];
+                    counterEl.textContent = `${this.currentIndex + 1} / ${this.images.length}`;
+                },
+                next() {
+                    if (this.images.length === 0) return;
+                    this.currentIndex = (this.currentIndex + 1) % this.images.length;
+                    this.updateView();
+                },
+                prev() {
+                    if (this.images.length === 0) return;
+                    this.currentIndex = (this.currentIndex - 1 + this.images.length) % this.images.length;
+                    this.updateView();
+                }
+            };
+
+            // 統計圖表模組（隨護眼主題自動適配文字與顏色）
+            const MUO_Stats = {
+                renderCharts(items) {
+                    this.renderCategoryChart(items);
+                    this.renderStatusChart(items);
+                },
+                renderCategoryChart(items) {
+                    const container = document.getElementById('categoryChart');
+                    if (items.length === 0) {
+                        container.innerHTML = '<span style="font-size:0.85em; color:var(--text-muted);">尚無資料</span>';
+                        return;
+                    }
+
+                    const styles = getComputedStyle(document.documentElement);
+                    const labelColor = styles.getPropertyValue('--chart-label').trim() || '#1F2937';
+                    const barColor = styles.getPropertyValue('--accent-gold').trim() || '#FFB300';
+                    const valColor = styles.getPropertyValue('--chart-value').trim() || '#B45309';
+
+                    const catMap = {};
+                    items.forEach(i => {
+                        const c = i.category || '未分類';
+                        catMap[c] = (catMap[c] || 0) + 1;
+                    });
+
+                    const categories = Object.keys(catMap);
+                    const maxCount = Math.max(1, ...Object.values(catMap));
+                    const svgHeight = Math.max(100, categories.length * 38 + 12);
+
+                    let svg = `<svg width="310" height="${svgHeight}" viewBox="0 0 310 ${svgHeight}" style="max-width:100%;">`;
+                    categories.forEach((cat, idx) => {
+                        const count = catMap[cat];
+                        const barWidth = Math.round((count / maxCount) * 155);
+                        const y = idx * 38 + 8;
+                        const labelText = cat.length > 5 ? cat.substring(0, 5) + '…' : cat;
+                        svg += `
+                            <g>
+                                <title>${escapeHTML(cat)}: ${count}</title>
+                                <text x="0" y="${y + 20}" font-size="16" font-weight="700" fill="${escapeHTML(labelColor)}">${escapeHTML(labelText)}</text>
+                                <rect x="92" y="${y}" width="${barWidth}" height="26" rx="6" fill="${escapeHTML(barColor)}" />
+                                <text x="${100 + barWidth}" y="${y + 20}" font-size="16" font-weight="700" fill="${escapeHTML(valColor)}">${count}</text>
+                            </g>
+                        `;
+                    });
+                    svg += '</svg>';
+                    container.innerHTML = svg;
+                },
+                renderStatusChart(items) {
+                    const container = document.getElementById('statusChart');
+                    if (items.length === 0) {
+                        container.innerHTML = '<span style="font-size:0.85em; color:var(--text-muted);">尚無資料</span>';
+                        return;
+                    }
+
+                    let safe = 0, warning = 0, expired = 0;
+                    items.forEach(i => {
+                        const code = MUO_UI.getExpiryStatus(i.expiryDate).code;
+                        if (code === 'SAFE') safe++;
+                        else if (code === 'WARNING') warning++;
+                        else if (code === 'EXPIRED') expired++;
+                    });
+
+                    const total = items.length;
+                    const safePercent = (safe / total) * 100;
+                    const warningPercent = (warning / total) * 100;
+                    const expiredPercent = (expired / total) * 100;
+
+                    container.innerHTML = `
+                        <div style="display:flex; flex-direction:column; gap:12px; width:100%; font-size:0.85em;">
+                            <div style="display:flex; justify-content:space-between; font-weight:700;">
+                                <span>🟢 狀態正常 (${safe})</span>
+                                <span>${safePercent.toFixed(1)}%</span>
+                            </div>
+                            <div style="background:var(--chart-track); height:16px; border-radius:8px; overflow:hidden;">
+                                <div style="background:var(--success); height:100%; width:${safePercent}%;"></div>
+                            </div>
+
+                            <div style="display:flex; justify-content:space-between; font-weight:700;">
+                                <span>🟡 即將到期 (${warning})</span>
+                                <span>${warningPercent.toFixed(1)}%</span>
+                            </div>
+                            <div style="background:var(--chart-track); height:16px; border-radius:8px; overflow:hidden;">
+                                <div style="background:var(--warning); height:100%; width:${warningPercent}%;"></div>
+                            </div>
+
+                            <div style="display:flex; justify-content:space-between; font-weight:700;">
+                                <span>🔴 已過期 (${expired})</span>
+                                <span>${expiredPercent.toFixed(1)}%</span>
+                            </div>
+                            <div style="background:var(--chart-track); height:16px; border-radius:8px; overflow:hidden;">
+                                <div style="background:var(--danger); height:100%; width:${expiredPercent}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+            };
+
+            // 主介面控制模組
+            const MUO_UI = {
+                itemsCache: [],
+                tempUploadedImages: [],
+                maxFileSizeMB: 64,
+                isCompressing: false,
+
+                async init() {
+                    try {
+                        MUO_EyeCare.init();
+                        await MUO_DB.init();
+                        const savedMax = safeGetStorage('MUO_MAX_SIZE');
+                        if (savedMax) {
+                            const parsed = parseInt(savedMax, 10);
+                            if (!Number.isNaN(parsed)) {
+                                this.maxFileSizeMB = Math.min(500, Math.max(1, parsed));
+                            }
+                        }
+                        document.getElementById('maxFileSizeInput').value = this.maxFileSizeMB;
+
+                        this.bindEvents();
+                        await this.refreshFromDB();
+                        MUO_Logger.log('MUO 家庭物品管理系統 V1.2（老花眼友善護眼版）載入完畢。');
+                    } catch (e) {
+                        MUO_Logger.log('初始化系統失敗: ' + e.message);
+                        showToast('資料庫初始化失敗，請確認瀏覽器儲存權限', 'error');
+                    }
+                },
+
+                bindEvents() {
+                    document.getElementById('btnAddNewItem').addEventListener('click', () => this.openItemModal());
+                    document.getElementById('btnOpenSettings').addEventListener('click', () => this.openSettingsModal());
+                    document.getElementById('btnExportLog').addEventListener('click', () => MUO_Logger.exportTxt());
+
+                    document.getElementById('searchInput').addEventListener('input', debounce(() => this.renderItems(), 200));
+                    document.getElementById('categoryFilter').addEventListener('change', () => this.renderItems());
+                    document.getElementById('statusFilter').addEventListener('change', () => this.renderItems());
+
+                    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+                        btn.addEventListener('click', () => this.closeModal(btn.dataset.closeModal));
+                    });
+
+                    document.getElementById('itemImages').addEventListener('change', (e) => this.handleImageUpload(e));
+                    document.getElementById('btnSaveItem').addEventListener('click', () => this.saveItem());
+
+                    document.getElementById('imagePreviewContainer').addEventListener('click', (e) => {
+                        const removeBtn = e.target.closest('[data-remove-img-idx]');
+                        if (removeBtn) {
+                            const idx = parseInt(removeBtn.dataset.removeImgIdx, 10);
+                            if (!Number.isNaN(idx)) this.removeTempImage(idx);
+                        }
+                    });
+
+                    // 卡片網格事件委派
+                    document.getElementById('itemsGrid').addEventListener('click', (e) => {
+                        const target = e.target.closest('[data-action]');
+                        if (!target) return;
+                        const id = target.dataset.id;
+                        const action = target.dataset.action;
+                        const item = this.itemsCache.find(i => i.id === id);
+                        if (!item) return;
+
+                        if (action === 'edit') this.openItemModal(item);
+                        else if (action === 'delete') this.deleteItem(item.id, item.name);
+                        else if (action === 'lightbox') MUO_Lightbox.open(item.images, 0);
+                        else if (action === 'stock-dec') this.updateStock(item.id, -1);
+                        else if (action === 'stock-inc') this.updateStock(item.id, 1);
+                        else if (action === 'speak') MUO_TTS.speakItem(item);
+                    });
+
+                    // 橫幅朗讀按鈕委派
+                    document.getElementById('alertBanners').addEventListener('click', (e) => {
+                        const btn = e.target.closest('[data-action="speak-alerts"]');
+                        if (btn) MUO_TTS.speakAlerts(this.itemsCache);
+                    });
+
+                    // 設定與匯出入按鈕
+                    document.getElementById('btnSaveSettings').addEventListener('click', () => this.saveSettings());
+                    document.getElementById('btnExportMuo').addEventListener('click', () => MUO_Crypto.exportEncryptedMuo());
+                    document.getElementById('btnTriggerImportMuo').addEventListener('click', () => document.getElementById('importMuoFile').click());
+                    document.getElementById('importMuoFile').addEventListener('change', (e) => MUO_Crypto.importEncryptedMuo(e));
+                    document.getElementById('btnExportJson').addEventListener('click', () => this.exportPlainJson());
+                    document.getElementById('btnTriggerImportJson').addEventListener('click', () => document.getElementById('importJsonFile').click());
+                    document.getElementById('importJsonFile').addEventListener('change', (e) => this.importPlainJson(e));
+                    document.getElementById('btnNuclearWipe').addEventListener('click', () => this.nuclearWipe());
+
+                    // Lightbox 控制
+                    document.getElementById('btnLightboxClose').addEventListener('click', () => MUO_Lightbox.close());
+                    document.getElementById('btnLightboxPrev').addEventListener('click', () => MUO_Lightbox.prev());
+                    document.getElementById('btnLightboxNext').addEventListener('click', () => MUO_Lightbox.next());
+
+                    // 鍵盤快捷鍵
+                    window.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') {
+                            MUO_Lightbox.close();
+                            this.closeModal('itemModal');
+                            this.closeModal('settingsModal');
+                            MUO_TTS.stop();
+                        }
+                        const overlay = document.getElementById('lightboxOverlay');
+                        if (overlay.classList.contains('active')) {
+                            if (e.key === 'ArrowRight') MUO_Lightbox.next();
+                            if (e.key === 'ArrowLeft') MUO_Lightbox.prev();
+                        }
+                    });
+                },
+
+                async refreshFromDB() {
+                    const rawItems = await MUO_DB.getAllItems();
+                    this.itemsCache = rawItems.map(sanitizeItem).filter(Boolean);
+                    this.renderItems();
+                },
+
+                async handleImageUpload(e) {
+                    const files = Array.from(e.target.files || []);
+                    const maxBytes = this.maxFileSizeMB * 1024 * 1024;
+                    const notice = document.getElementById('fileCountNotice');
+                    const saveBtn = document.getElementById('btnSaveItem');
+
+                    if (files.length === 0) {
+                        notice.textContent = '尚未選擇照片';
+                        notice.style.color = 'var(--text-muted)';
+                        return;
+                    }
+
+                    this.isCompressing = true;
+                    saveBtn.disabled = true;
+                    notice.textContent = `正在處理 ${files.length} 個檔案...`;
+                    notice.style.color = 'var(--warning)';
+
+                    let addedCount = 0;
+                    try {
+                        for (const file of files) {
+                            if (!file.type.startsWith('image/')) {
+                                showToast(`檔案 ${file.name} 不是圖片格式，已略過`, 'warning');
+                                continue;
+                            }
+                            if (file.size > maxBytes) {
+                                showToast(`檔案 ${file.name} 超過上限 ${this.maxFileSizeMB}MB，已略過`, 'warning');
+                                MUO_Logger.log(`照片檔案過大拒絕處理: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)}MB)`);
+                                continue;
+                            }
+                            try {
+                                const base64 = await this.compressImage(file);
+                                this.tempUploadedImages.push(base64);
+                                addedCount++;
+                            } catch (err) {
+                                MUO_Logger.log(`圖片處理失敗 (${file.name}): ${err.message}`);
+                                showToast(`圖片 ${file.name} 解析失敗`, 'error');
+                            }
+                        }
+                    } finally {
+                        this.isCompressing = false;
+                        saveBtn.disabled = false;
+                        e.target.value = '';
+                        notice.textContent = addedCount > 0 ? `已加入 ${addedCount} 張照片` : '尚未加入新照片';
+                        notice.style.color = addedCount > 0 ? 'var(--success)' : 'var(--text-muted)';
+                        this.renderImagePreviews();
+                    }
+                },
+
+                compressImage(file) {
+                    return new Promise((resolve, reject) => {
+                        const objectUrl = URL.createObjectURL(file);
+                        const img = new Image();
+                        img.onload = () => {
+                            try {
+                                const canvas = document.createElement('canvas');
+                                let width = img.width;
+                                let height = img.height;
+                                const maxDim = 1200;
+                                if (width > maxDim || height > maxDim) {
+                                    if (width > height) {
+                                        height = Math.round((height * maxDim) / width);
+                                        width = maxDim;
+                                    } else {
+                                        width = Math.round((width * maxDim) / height);
+                                        height = maxDim;
+                                    }
+                                }
+                                canvas.width = width;
+                                canvas.height = height;
+                                const ctx = canvas.getContext('2d');
+                                ctx.fillStyle = '#FFFFFF';
+                                ctx.fillRect(0, 0, width, height);
+                                ctx.drawImage(img, 0, 0, width, height);
+                                resolve(canvas.toDataURL('image/jpeg', 0.85));
+                            } catch (err) {
+                                reject(err);
+                            } finally {
+                                URL.revokeObjectURL(objectUrl);
+                            }
+                        };
+                        img.onerror = () => {
+                            URL.revokeObjectURL(objectUrl);
+                            reject(new Error('圖片載入失敗'));
+                        };
+                        img.src = objectUrl;
+                    });
+                },
+
+                renderImagePreviews() {
+                    const container = document.getElementById('imagePreviewContainer');
+                    container.innerHTML = '';
+                    this.tempUploadedImages.forEach((src, idx) => {
+                        const div = document.createElement('div');
+                        div.className = 'preview-thumb';
+                        div.innerHTML = `
+                            <img src="${src}" alt="預覽照片 ${idx + 1}">
+                            <button type="button" class="preview-remove-btn" data-remove-img-idx="${idx}" aria-label="移除照片">✖</button>
+                        `;
+                        container.appendChild(div);
+                    });
+                },
+
+                removeTempImage(idx) {
+                    this.tempUploadedImages.splice(idx, 1);
+                    this.renderImagePreviews();
+                },
+
+                openItemModal(item = null) {
+                    this.tempUploadedImages = [];
+                    document.getElementById('itemImages').value = '';
+                    document.getElementById('fileCountNotice').textContent = '尚未選擇照片';
+                    document.getElementById('fileCountNotice').style.color = 'var(--text-muted)';
+
+                    if (item) {
+                        document.getElementById('itemModalTitle').textContent = '編輯物品資料';
+                        document.getElementById('itemId').value = item.id;
+                        document.getElementById('itemName').value = item.name || '';
+                        document.getElementById('itemCategory').value = item.category || '';
+                        document.getElementById('itemLocation').value = item.location || '';
+                        document.getElementById('itemPurchaseDate').value = item.purchaseDate || '';
+                        document.getElementById('itemExpiryDate').value = item.expiryDate || '';
+                        document.getElementById('itemPrice').value = item.price ?? 0;
+                        document.getElementById('itemStock').value = item.stock ?? 1;
+                        if (Array.isArray(item.images)) {
+                            this.tempUploadedImages = [...item.images];
+                        }
+                    } else {
+                        document.getElementById('itemModalTitle').textContent = '新增物品';
+                        document.getElementById('itemId').value = '';
+                        document.getElementById('itemName').value = '';
+                        document.getElementById('itemCategory').value = '';
+                        document.getElementById('itemLocation').value = '';
+                        document.getElementById('itemPurchaseDate').value = '';
+                        document.getElementById('itemExpiryDate').value = '';
+                        document.getElementById('itemPrice').value = 0;
+                        document.getElementById('itemStock').value = 1;
+                    }
+                    this.renderImagePreviews();
+                    document.getElementById('itemModal').classList.add('active');
+                },
+
+                openSettingsModal() {
+                    document.getElementById('settingsModal').classList.add('active');
+                },
+
+                closeModal(modalId) {
+                    document.getElementById(modalId).classList.remove('active');
+                },
+
+                async saveItem() {
+                    if (this.isCompressing) {
+                        showToast('照片仍在壓縮處理中，請稍候...', 'warning');
+                        return;
+                    }
+                    const id = document.getElementById('itemId').value || generateId();
+                    const name = document.getElementById('itemName').value.trim();
+                    const category = document.getElementById('itemCategory').value.trim() || '未分類';
+                    const location = document.getElementById('itemLocation').value.trim() || '未設定';
+                    const purchaseDate = document.getElementById('itemPurchaseDate').value;
+                    const expiryDate = document.getElementById('itemExpiryDate').value;
+                    const price = Math.max(0, parseFloat(document.getElementById('itemPrice').value) || 0);
+                    const stock = Math.max(0, parseInt(document.getElementById('itemStock').value, 10) || 0);
+
+                    if (!name) {
+                        showToast('請填寫物品名稱！', 'warning');
+                        document.getElementById('itemName').focus();
+                        return;
+                    }
+
+                    if (purchaseDate && expiryDate && expiryDate < purchaseDate) {
+                        showToast('提醒：有效保存期限早於買入日期', 'warning');
+                    }
+
+                    const item = {
+                        id,
+                        name,
+                        category,
+                        location,
+                        purchaseDate,
+                        expiryDate,
+                        price,
+                        stock,
+                        images: [...this.tempUploadedImages],
+                        updatedAt: Date.now()
+                    };
+
+                    try {
+                        await MUO_DB.saveItem(item);
+                        const existingIdx = this.itemsCache.findIndex(i => i.id === id);
+                        if (existingIdx >= 0) {
+                            this.itemsCache[existingIdx] = item;
+                        } else {
+                            this.itemsCache.push(item);
+                        }
+                        MUO_Logger.log(`儲存物品成功: ${name}`);
+                        showToast(`已儲存「${name}」`, 'success');
+                        this.closeModal('itemModal');
+                        this.renderItems();
+                    } catch (e) {
+                        MUO_Logger.log('儲存物品失敗: ' + e.message);
+                        showToast('儲存失敗：' + e.message, 'error');
+                    }
+                },
+
+                async deleteItem(id, name) {
+                    const confirmed = await showConfirmDialog({
+                        title: '刪除物品確認',
+                        message: `確定要刪除物品「${name}」嗎？此操作無法復原。`,
+                        confirmText: '確定刪除'
+                    });
+                    if (!confirmed) return;
+
+                    try {
+                        await MUO_DB.deleteItem(id);
+                        this.itemsCache = this.itemsCache.filter(i => i.id !== id);
+                        MUO_Logger.log(`刪除物品: ${name}`);
+                        showToast(`已刪除「${name}」`, 'info');
+                        this.renderItems();
+                    } catch (e) {
+                        MUO_Logger.log('刪除物品失敗: ' + e.message);
+                        showToast('刪除失敗：' + e.message, 'error');
+                    }
+                },
+
+                async updateStock(id, delta) {
+                    const item = this.itemsCache.find(i => i.id === id);
+                    if (!item) return;
+
+                    const nextStock = Math.max(0, item.stock + delta);
+                    if (nextStock === item.stock) return;
+
+                    const updatedItem = { ...item, stock: nextStock, updatedAt: Date.now() };
+                    try {
+                        await MUO_DB.saveItem(updatedItem);
+                        item.stock = nextStock;
+                        item.updatedAt = updatedItem.updatedAt;
+                        MUO_Logger.log(`更新庫存「${item.name}」: ${item.stock}`);
+
+                        const stockEl = document.querySelector(`[data-stock-id="${CSS.escape(id)}"]`);
+                        if (stockEl) {
+                            stockEl.textContent = item.stock;
+                        } else {
+                            this.renderItems();
+                        }
+                    } catch (e) {
+                        MUO_Logger.log('更新庫存失敗: ' + e.message);
+                        showToast('更新庫存失敗', 'error');
+                    }
+                },
+
+                getExpiryStatus(expiryDate) {
+                    if (!expiryDate || !/^\d{4}-\d{2}-\d{2}$/.test(expiryDate)) {
+                        return { code: 'SAFE', text: '🟢 狀態正常', class: 'badge-safe' };
+                    }
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const [y, m, d] = expiryDate.split('-').map(Number);
+                    const exp = new Date(y, m - 1, d);
+
+                    const diffDays = Math.round((exp - today) / (1000 * 60 * 60 * 24));
+
+                    if (diffDays < 0) {
+                        return { code: 'EXPIRED', text: `🔴 已過期 ${Math.abs(diffDays)} 天`, class: 'badge-expired' };
+                    } else if (diffDays <= 7) {
+                        return { code: 'WARNING', text: `🟡 即將過期 (剩 ${diffDays} 天)`, class: 'badge-warning' };
+                    } else {
+                        return { code: 'SAFE', text: '🟢 狀態正常', class: 'badge-safe' };
+                    }
+                },
+
+                renderItems() {
+                    const items = this.itemsCache;
+                    const searchKey = document.getElementById('searchInput').value.trim().toLowerCase();
+                    const catFilterEl = document.getElementById('categoryFilter');
+                    const selectedCat = catFilterEl.value;
+                    const selectedStatus = document.getElementById('statusFilter').value;
+
+                    const categories = Array.from(new Set(items.map(i => i.category || '未分類')));
+                    const catListEl = document.getElementById('categoryList');
+
+                    catFilterEl.innerHTML = '<option value="ALL">全部分類</option>' +
+                        categories.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+                    catFilterEl.value = (selectedCat === 'ALL' || categories.includes(selectedCat)) ? selectedCat : 'ALL';
+                    const activeCat = catFilterEl.value;
+
+                    catListEl.innerHTML = categories.map(c => `<option value="${escapeHTML(c)}">`).join('');
+
+                    const filtered = items.filter(item => {
+                        const status = this.getExpiryStatus(item.expiryDate);
+                        const matchSearch = !searchKey ||
+                            (item.name && item.name.toLowerCase().includes(searchKey)) ||
+                            (item.category && item.category.toLowerCase().includes(searchKey)) ||
+                            (item.location && item.location.toLowerCase().includes(searchKey));
+                        const matchCat = (activeCat === 'ALL') || (item.category === activeCat);
+                        const matchStatus = (selectedStatus === 'ALL') || (status.code === selectedStatus);
+                        return matchSearch && matchCat && matchStatus;
+                    });
+
+                    this.renderAlertBanners(items);
+
+                    const grid = document.getElementById('itemsGrid');
+                    grid.innerHTML = '';
+
+                    if (filtered.length === 0) {
+                        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:44px; color:var(--text-muted); background:var(--card-bg); border:var(--border-w) dashed var(--accent-gold-light); border-radius:var(--radius-lg);">📦 尚無符合條件的物品資料</div>`;
+                    } else {
+                        const fragment = document.createDocumentFragment();
+                        filtered.forEach(item => {
+                            const status = this.getExpiryStatus(item.expiryDate);
+                            const hasImg = Array.isArray(item.images) && item.images.length > 0;
+                            const coverImg = hasImg ? item.images[0] : '';
+                            const safeId = escapeHTML(item.id);
+
+                            const card = document.createElement('div');
+                            card.className = 'card';
+                            card.innerHTML = `
+                                <div class="card-media">
+                                    <span class="badge-status ${status.class}">${status.text}</span>
+                                    ${hasImg
+                                        ? `<img src="${coverImg}" data-action="lightbox" data-id="${safeId}" alt="${escapeHTML(item.name)}">`
+                                        : '<div class="no-img">📷 暫無圖片</div>'}
+                                </div>
+                                <div class="card-body">
+                                    <div class="card-title-row">
+                                        <span class="card-title-text">${escapeHTML(item.name)}</span>
+                                        <div class="card-title-actions">
+                                            <button type="button" class="btn-icon" data-action="speak" data-id="${safeId}" aria-label="朗讀 ${escapeHTML(item.name)}" title="語音朗讀">🔊</button>
+                                            <button type="button" class="btn-icon" data-action="edit" data-id="${safeId}" aria-label="編輯 ${escapeHTML(item.name)}" title="編輯物品">✏️</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-meta">
+                                        <div>📁 <strong>分類：</strong>${escapeHTML(item.category)}</div>
+                                        <div>📍 <strong>位置：</strong>${escapeHTML(item.location)}</div>
+                                        <div>📅 <strong>買入：</strong>${escapeHTML(item.purchaseDate) || '未記錄'}</div>
+                                        <div>⏳ <strong>保存期限：</strong>${escapeHTML(item.expiryDate) || '永久'}</div>
+                                        <div>💰 <strong>價格：</strong>NT$ ${item.price}</div>
+                                    </div>
+                                    <div class="stock-control">
+                                        <span>庫存：<strong class="stock-value" data-stock-id="${safeId}">${item.stock}</strong></span>
+                                        <div class="stock-btn-group">
+                                            <button type="button" class="btn btn-secondary btn-qty" data-action="stock-dec" data-id="${safeId}" aria-label="減少庫存">-</button>
+                                            <button type="button" class="btn btn-primary btn-qty" data-action="stock-inc" data-id="${safeId}" aria-label="增加庫存">+</button>
+                                            <button type="button" class="btn btn-danger" data-action="delete" data-id="${safeId}" aria-label="刪除 ${escapeHTML(item.name)}" style="padding:6px 12px; font-size:0.8em;">🗑</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            fragment.appendChild(card);
+                        });
+                        grid.appendChild(fragment);
+                    }
+
+                    MUO_Stats.renderCharts(items);
+                },
+
+                renderAlertBanners(items) {
+                    const bannerContainer = document.getElementById('alertBanners');
+                    bannerContainer.innerHTML = '';
+
+                    const expiredItems = items.filter(i => this.getExpiryStatus(i.expiryDate).code === 'EXPIRED');
+                    const warningItems = items.filter(i => this.getExpiryStatus(i.expiryDate).code === 'WARNING');
+
+                    if (expiredItems.length > 0) {
+                        const div = document.createElement('div');
+                        div.className = 'alert-banner';
+                        div.innerHTML = `
+                            <div class="alert-banner-content">⚠️ <div><strong>過期警告：</strong> 目前有 ${expiredItems.length} 項物品已過期（${expiredItems.map(i => escapeHTML(i.name)).join('、')}），請儘速處理！</div></div>
+                            <button type="button" class="btn btn-secondary" data-action="speak-alerts" style="font-size:0.78em;">🔊 朗讀</button>
+                        `;
+                        bannerContainer.appendChild(div);
+                    }
+
+                    if (warningItems.length > 0) {
+                        const div = document.createElement('div');
+                        div.className = 'alert-banner warning';
+                        div.style.marginTop = expiredItems.length > 0 ? '10px' : '0';
+                        div.innerHTML = `
+                            <div class="alert-banner-content">🔔 <div><strong>即將到期提醒：</strong> 有 ${warningItems.length} 項物品將於 7 天內到期（${warningItems.map(i => escapeHTML(i.name)).join('、')}）。</div></div>
+                            <button type="button" class="btn btn-secondary" data-action="speak-alerts" style="font-size:0.78em;">🔊 朗讀</button>
+                        `;
+                        bannerContainer.appendChild(div);
+                    }
+                },
+
+                saveSettings() {
+                    const rawVal = parseInt(document.getElementById('maxFileSizeInput').value, 10);
+                    const maxVal = Number.isNaN(rawVal) ? 64 : Math.min(500, Math.max(1, rawVal));
+                    this.maxFileSizeMB = maxVal;
+                    document.getElementById('maxFileSizeInput').value = maxVal;
+
+                    safeSetStorage('MUO_MAX_SIZE', String(maxVal));
+                    MUO_Logger.log('更新系統設定，單檔上限設為: ' + maxVal + 'MB');
+                    showToast('設定儲存成功！', 'success');
+                    this.closeModal('settingsModal');
+                },
+
+                exportPlainJson() {
+                    try {
+                        const blob = new Blob([JSON.stringify(this.itemsCache, null, 2)], { type: 'application/json' });
+                        downloadBlob(blob, `MUO_Items_Export_${Date.now()}.json`);
+                        MUO_Logger.log('匯出一般 JSON 資料成功。');
+                        showToast('JSON 匯出成功！', 'success');
+                    } catch (e) {
+                        showToast('JSON 匯出失敗：' + e.message, 'error');
+                    }
+                },
+
+                async importPlainJson(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    try {
+                        const text = await file.text();
+                        const rawList = JSON.parse(text);
+                        if (!Array.isArray(rawList)) {
+                            throw new Error('JSON 根節點必須為陣列格式');
+                        }
+                        const sanitized = rawList.map(sanitizeItem).filter(Boolean);
+                        for (const item of sanitized) {
+                            await MUO_DB.saveItem(item);
+                        }
+                        await this.refreshFromDB();
+                        MUO_Logger.log('匯入一般 JSON 成功，項目數: ' + sanitized.length);
+                        showToast(`JSON 匯入成功（共 ${sanitized.length} 筆）！`, 'success');
+                        this.closeModal('settingsModal');
+                    } catch (e) {
+                        showToast('JSON 匯入失敗：' + e.message, 'error');
+                    } finally {
+                        event.target.value = '';
+                    }
+                },
+
+                async nuclearWipe() {
+                    const confirmed = await showConfirmDialog({
+                        title: '⚠️ 高度危險警示',
+                        message: '確定要『一鍵銷毀』所有數據嗎？此操作將永久清空所有物品庫存、照片與設定，無法復原！',
+                        confirmText: '💥 執行核平銷毀',
+                        requiredKeyword: 'DELETE'
+                    });
+                    if (!confirmed) return;
+
+                    try {
+                        await MUO_DB.clearAll();
+                        try {
+                            localStorage.clear();
+                        } catch (storageErr) {
+                            MUO_Logger.log('清除 localStorage 受限: ' + storageErr.message);
+                        }
+                        this.itemsCache = [];
+                        MUO_Logger.log('💥 已執行一鍵銷毀，所有 IndexedDB 與本地儲存數據已全部抹除。');
+                        showToast('所有數據已徹底銷毀完畢！', 'info');
+                        this.renderItems();
+                        this.closeModal('settingsModal');
+                    } catch (e) {
+                        showToast('銷毀失敗：' + e.message, 'error');
+                    }
+                }
+            };
+
+            window.addEventListener('DOMContentLoaded', () => {
+                MUO_UI.init();
+            });
+        })();
+    </script>
+</body>
+</html>
