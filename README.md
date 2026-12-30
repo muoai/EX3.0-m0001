@@ -67,6 +67,7 @@ npm run test:e2e
 - [AI 協作指引](CLAUDE.md)
 - [架構總覽](docs/architecture/overview.md)
 - [開發指南](docs/development/setup.md)
+- [基線建置與安全強化作業流程](docs/development/baseline-builder.md)
 - [測試策略](docs/testing/strategy.md)
 - [技術決策紀錄](docs/decisions/0001-single-file-baseline.md)
 - [變更紀錄](CHANGELOG.md)
