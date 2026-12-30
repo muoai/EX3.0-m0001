@@ -30,7 +30,7 @@ test('.muo 匯入不得先清空再逐筆非同步寫入', () => {
 
 test('整批替換必須在單一 readwrite transaction 內完成 clear 與 put', () => {
   const start = html.indexOf('replaceAllItems(items)');
-  const end = html.indexOf('            };', start);
+  const end = html.indexOf('// AES-256-GCM 加密備份模組', start);
   assert.ok(start >= 0 && end > start, '找不到原子替換方法');
   const method = html.slice(start, end);
   assert.match(method, /transaction\('items', 'readwrite'\)/);
