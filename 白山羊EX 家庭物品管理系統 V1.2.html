@@ -1369,11 +1369,18 @@
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             }
 
+            // 僅允許不含可執行內容的 Base64 點陣圖；SVG／HTML／外部 URL 一律拒絕。
+            function isSafeImageDataUrl(src) {
+                return typeof src === 'string'
+                    && src.length <= 8 * 1024 * 1024
+                    && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(src);
+            }
+
             // 匯入資料結構與型別正規化
             function sanitizeItem(raw) {
-                if (!raw || typeof raw !== 'object') return null;
+                if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
                 const validImages = Array.isArray(raw.images)
-                    ? raw.images.filter(src => typeof src === 'string' && src.startsWith('data:image/'))
+                    ? raw.images.filter(isSafeImageDataUrl)
                     : [];
                 return {
                     id: (typeof raw.id === 'string' && raw.id.trim()) ? raw.id.trim() : generateId(),
@@ -1786,6 +1793,42 @@
                         req.onsuccess = () => resolve();
                         req.onerror = () => reject(req.error);
                     });
+                },
+                // 清除與整批寫入共用同一個 IndexedDB readwrite transaction。
+                // 任一 put 失敗或交易中止時，瀏覽器會回滾整筆交易，保留舊資料。
+                replaceAllItems(items) {
+                    if (!Array.isArray(items)) {
+                        return Promise.reject(new TypeError('匯入資料必須是陣列'));
+                    }
+                    return new Promise((resolve, reject) => {
+                        let tx;
+                        let settled = false;
+                        const fail = (error) => {
+                            if (settled) return;
+                            settled = true;
+                            reject(error || new Error('IndexedDB 匯入交易失敗'));
+                        };
+                        try {
+                            tx = this.db.transaction('items', 'readwrite');
+                            const store = tx.objectStore('items');
+                            tx.oncomplete = () => {
+                                if (settled) return;
+                                settled = true;
+                                resolve();
+                            };
+                            tx.onerror = () => fail(tx.error);
+                            tx.onabort = () => fail(tx.error || new Error('IndexedDB 匯入交易已回滾'));
+                            store.clear();
+                            for (const item of items) {
+                                store.put(item);
+                            }
+                        } catch (error) {
+                            if (tx) {
+                                try { tx.abort(); } catch (_) { /* 交易可能已自行中止 */ }
+                            }
+                            fail(error);
+                        }
+                    });
                 }
             };
 
@@ -1903,10 +1946,8 @@
 
                         if (data && Array.isArray(data.items)) {
                             const sanitized = data.items.map(sanitizeItem).filter(Boolean);
-                            await MUO_DB.clearAll();
-                            for (const item of sanitized) {
-                                await MUO_DB.saveItem(item);
-                            }
+                            // 先完成解密與資料正規化，再以單一原子交易替換資料。
+                            await MUO_DB.replaceAllItems(sanitized);
                             await MUO_UI.refreshFromDB();
                             MUO_Logger.log('解密匯入成功，更新項目數量: ' + sanitized.length);
                             showToast(`解密匯入成功（共 ${sanitized.length} 筆）！`, 'success');
@@ -2260,7 +2301,7 @@
                         const div = document.createElement('div');
                         div.className = 'preview-thumb';
                         div.innerHTML = `
-                            <img src="${src}" alt="預覽照片 ${idx + 1}">
+                            <img src="${escapeHTML(src)}" alt="預覽照片 ${idx + 1}">
                             <button type="button" class="preview-remove-btn" data-remove-img-idx="${idx}" aria-label="移除照片">✖</button>
                         `;
                         container.appendChild(div);
@@ -2484,7 +2525,7 @@
                                 <div class="card-media">
                                     <span class="badge-status ${status.class}">${status.text}</span>
                                     ${hasImg
-                                        ? `<img src="${coverImg}" data-action="lightbox" data-id="${safeId}" alt="${escapeHTML(item.name)}">`
+                                        ? `<img src="${escapeHTML(coverImg)}" data-action="lightbox" data-id="${safeId}" alt="${escapeHTML(item.name)}">`
                                         : '<div class="no-img">📷 暫無圖片</div>'}
                                 </div>
                                 <div class="card-body">
