@@ -47,7 +47,7 @@ function loadApp() {
     document: { getElementById: element, createElement: fakeElement, body: fakeElement() },
     URL: { createObjectURL: (blob) => { downloads.push(blob); return 'blob:test'; }, revokeObjectURL() {} },
     crypto: globalThis.crypto,
-    TextEncoder, TextDecoder, Blob,
+    TextEncoder, TextDecoder, Blob, atob,
     setTimeout: () => 0,
     clearTimeout() {},
   });
@@ -63,6 +63,10 @@ function useMemoryDB(app, initial = []) {
     saveItem: async (item) => { store.set(item.id, item); },
     deleteItem: async (id) => { store.delete(id); },
     clearAll: async () => { store.clear(); },
+    replaceAllItems: async (items) => {
+      store.clear();
+      items.forEach((item) => store.set(item.id, item));
+    },
   });
   app.MUO_UI.refreshFromDB = async () => { app.MUO_UI.itemsCache = [...store.values()]; };
   app.MUO_UI.closeModal = () => {};

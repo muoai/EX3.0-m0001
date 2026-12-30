@@ -32,8 +32,9 @@ test('sanitizeItem 補齊預設值並限制數值', () => {
 });
 
 test('sanitizeItem 只保留 data:image/ 圖片', () => {
-  const item = app.sanitizeItem({ images: ['https://example.com/a.png', 'data:image/png;base64,AA==', 1] });
-  assert.deepEqual(plain(item.images), ['data:image/png;base64,AA==']);
+  const png = 'data:image/png;base64,iVBORw0KGgo='; // PNG 檔案簽章
+  const item = app.sanitizeItem({ images: ['https://example.com/a.png', png, 1] });
+  assert.deepEqual(plain(item.images), [png]);
 });
 
 test('到期狀態邊界：昨天過期、今天與 7 天內警示、第 8 天正常', () => {
