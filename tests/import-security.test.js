@@ -116,3 +116,19 @@ test('KI-1：既有資料與暫存預覽也必須在渲染時重新驗證圖片 
   assert.match(html, /const coverImg = Array\.isArray\(item\.images\) \? item\.images\.find\(isSafeImageDataUrl\) \|\| '' : '';/);
   assert.match(html, /const hasImg = Boolean\(coverImg\)/);
 });
+
+
+test('KI-1：圖片 MIME 必須與實際檔案簽章相符', () => {
+  assert.match(html, /bytes\.startsWith\('\\x89PNG\\r\\n\\x1a\\n'\)/);
+  assert.match(html, /bytes\.startsWith\('\\xff\\xd8\\xff'\)/);
+  assert.match(html, /bytes\.startsWith\('GIF87a'\)/);
+  assert.match(html, /bytes\.startsWith\('RIFF'\).*bytes\.slice\(8, 12\) === 'WEBP'/);
+});
+
+test('KI-2：失敗必須等到 transaction abort 後才回報', () => {
+  const start = html.indexOf('replaceAllItems(items)');
+  const end = html.indexOf('// AES-256-GCM 加密備份模組', start);
+  const method = html.slice(start, end);
+  assert.match(method, /tx\.onabort = \(\) => fail/);
+  assert.doesNotMatch(method, /tx\.onerror = \(\) => fail/);
+});
