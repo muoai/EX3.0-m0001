@@ -28,7 +28,7 @@
 node --test
 ```
 
-執行瀏覽器資料流程測試（僅測試用相依套件，應用本身仍免安裝）：
+瀏覽器資料流程測試（僅測試用相依套件，應用本身仍免安裝）：
 
 ```bash
 npm ci
@@ -43,15 +43,17 @@ npm run test:e2e
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   └── workflows/
-├── e2e/
 ├── docs/
 │   ├── architecture/
 │   ├── decisions/
 │   ├── development/
-│   └── testing/
+│   ├── testing/
+│   └── roadmap.md
 ├── tests/
+│   └── helpers/
 ├── 白山羊EX 家庭物品管理系統 V1.2.html
 ├── CHANGELOG.md
+├── CLAUDE.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── README.md
@@ -61,6 +63,8 @@ npm run test:e2e
 
 ## 維護文件
 
+- [路線圖與已知缺陷](docs/roadmap.md)
+- [AI 協作指引](CLAUDE.md)
 - [架構總覽](docs/architecture/overview.md)
 - [開發指南](docs/development/setup.md)
 - [測試策略](docs/testing/strategy.md)

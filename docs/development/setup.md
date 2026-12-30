@@ -18,8 +18,6 @@
 
 ```bash
 node --test
-npm ci && npx playwright install chromium
-npm run test:e2e
 ```
 
 ## 修改原則

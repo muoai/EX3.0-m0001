@@ -1,6 +1,8 @@
 const { test: base, expect } = require('@playwright/test');
 const { pathToFileURL } = require('node:url');
-const { appPath } = require('../tests/helpers/app-source');
+const path = require('node:path');
+
+const appPath = path.join(__dirname, '..', '白山羊EX 家庭物品管理系統 V1.2.html');
 
 // 每個測試使用全新的瀏覽器 context，只放合成資料。
 const test = base.extend({
