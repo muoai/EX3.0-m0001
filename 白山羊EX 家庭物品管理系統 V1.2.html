@@ -1369,11 +1369,29 @@
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
             }
 
+            // 僅接受 MIME 與檔案簽章一致的 Base64 點陣圖，避免 SVG 偽裝成 raster MIME。
+            function isSafeImageDataUrl(src) {
+                if (typeof src !== 'string' || src.length > 8 * 1024 * 1024) return false;
+                const match = /^data:image\/(png|jpeg|jpg|gif|webp);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(src);
+                if (!match) return false;
+                try {
+                    const bytes = atob(match[2]);
+                    const mime = match[1].toLowerCase();
+                    if (mime === 'png') return bytes.startsWith('\x89PNG\r\n\x1a\n');
+                    if (mime === 'jpeg' || mime === 'jpg') return bytes.startsWith('\xff\xd8\xff');
+                    if (mime === 'gif') return bytes.startsWith('GIF87a') || bytes.startsWith('GIF89a');
+                    if (mime === 'webp') return bytes.startsWith('RIFF') && bytes.slice(8, 12) === 'WEBP';
+                    return false;
+                } catch (_) {
+                    return false;
+                }
+            }
+
             // 匯入資料結構與型別正規化
             function sanitizeItem(raw) {
-                if (!raw || typeof raw !== 'object') return null;
+                if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
                 const validImages = Array.isArray(raw.images)
-                    ? raw.images.filter(src => typeof src === 'string' && src.startsWith('data:image/'))
+                    ? raw.images.filter(isSafeImageDataUrl)
                     : [];
                 return {
                     id: (typeof raw.id === 'string' && raw.id.trim()) ? raw.id.trim() : generateId(),
@@ -1769,6 +1787,21 @@
                         req.onerror = () => reject(req.error);
                     });
                 },
+                // 合併寫入多筆（不清空）：單一交易，任一筆失敗即整批回復。
+                saveItems(items) {
+                    return new Promise((resolve, reject) => {
+                        const tx = this.db.transaction('items', 'readwrite');
+                        tx.oncomplete = () => resolve();
+                        tx.onabort = () => reject(tx.error || new Error('資料庫交易已中止'));
+                        try {
+                            const store = tx.objectStore('items');
+                            items.forEach(item => store.put(item));
+                        } catch (e) {
+                            tx.abort();
+                            reject(e);
+                        }
+                    });
+                },
                 deleteItem(id) {
                     return new Promise((resolve, reject) => {
                         const tx = this.db.transaction('items', 'readwrite');
@@ -1785,6 +1818,50 @@
                         const req = store.clear();
                         req.onsuccess = () => resolve();
                         req.onerror = () => reject(req.error);
+                    });
+                },
+                // 清除與整批寫入共用同一個 IndexedDB readwrite transaction。
+                // 任一 put 失敗或交易中止時，瀏覽器會回滾整筆交易，保留舊資料。
+                replaceAllItems(items) {
+                    if (!Array.isArray(items)) {
+                        return Promise.reject(new TypeError('匯入資料必須是陣列'));
+                    }
+                    return new Promise((resolve, reject) => {
+                        let tx;
+                        let caughtError = null;
+                        let settled = false;
+                        const fail = (error) => {
+                            if (settled) return;
+                            settled = true;
+                            reject(error || new Error('IndexedDB 匯入交易失敗'));
+                        };
+                        try {
+                            tx = this.db.transaction('items', 'readwrite');
+                            const store = tx.objectStore('items');
+                            tx.oncomplete = () => {
+                                if (settled) return;
+                                settled = true;
+                                resolve();
+                            };
+                            // 等待 abort，確保 IndexedDB 已完成回滾後才回報匯入失敗。
+                            tx.onabort = () => fail(tx.error || caughtError || new Error('IndexedDB 匯入交易已回滾'));
+                            store.clear();
+                            for (const item of items) {
+                                store.put(item);
+                            }
+                        } catch (error) {
+                            caughtError = error;
+                            if (tx) {
+                                try {
+                                    tx.abort();
+                                    // 不提前 reject；等待 onabort 確認回滾已完成。
+                                } catch (_) {
+                                    fail(error);
+                                }
+                            } else {
+                                fail(error);
+                            }
+                        }
                     });
                 }
             };
@@ -1903,10 +1980,8 @@
 
                         if (data && Array.isArray(data.items)) {
                             const sanitized = data.items.map(sanitizeItem).filter(Boolean);
-                            await MUO_DB.clearAll();
-                            for (const item of sanitized) {
-                                await MUO_DB.saveItem(item);
-                            }
+                            // 先完成解密與資料正規化，再以單一原子交易替換資料。
+                            await MUO_DB.replaceAllItems(sanitized);
                             await MUO_UI.refreshFromDB();
                             MUO_Logger.log('解密匯入成功，更新項目數量: ' + sanitized.length);
                             showToast(`解密匯入成功（共 ${sanitized.length} 筆）！`, 'success');
@@ -2257,10 +2332,11 @@
                     const container = document.getElementById('imagePreviewContainer');
                     container.innerHTML = '';
                     this.tempUploadedImages.forEach((src, idx) => {
+                        if (!isSafeImageDataUrl(src)) return;
                         const div = document.createElement('div');
                         div.className = 'preview-thumb';
                         div.innerHTML = `
-                            <img src="${src}" alt="預覽照片 ${idx + 1}">
+                            <img src="${escapeHTML(src)}" alt="預覽照片 ${idx + 1}">
                             <button type="button" class="preview-remove-btn" data-remove-img-idx="${idx}" aria-label="移除照片">✖</button>
                         `;
                         container.appendChild(div);
@@ -2474,8 +2550,8 @@
                         const fragment = document.createDocumentFragment();
                         filtered.forEach(item => {
                             const status = this.getExpiryStatus(item.expiryDate);
-                            const hasImg = Array.isArray(item.images) && item.images.length > 0;
-                            const coverImg = hasImg ? item.images[0] : '';
+                            const coverImg = Array.isArray(item.images) ? item.images.find(isSafeImageDataUrl) || '' : '';
+                            const hasImg = Boolean(coverImg);
                             const safeId = escapeHTML(item.id);
 
                             const card = document.createElement('div');
@@ -2484,7 +2560,7 @@
                                 <div class="card-media">
                                     <span class="badge-status ${status.class}">${status.text}</span>
                                     ${hasImg
-                                        ? `<img src="${coverImg}" data-action="lightbox" data-id="${safeId}" alt="${escapeHTML(item.name)}">`
+                                        ? `<img src="${escapeHTML(coverImg)}" data-action="lightbox" data-id="${safeId}" alt="${escapeHTML(item.name)}">`
                                         : '<div class="no-img">📷 暫無圖片</div>'}
                                 </div>
                                 <div class="card-body">
@@ -2582,9 +2658,7 @@
                             throw new Error('JSON 根節點必須為陣列格式');
                         }
                         const sanitized = rawList.map(sanitizeItem).filter(Boolean);
-                        for (const item of sanitized) {
-                            await MUO_DB.saveItem(item);
-                        }
+                        await MUO_DB.saveItems(sanitized);
                         await this.refreshFromDB();
                         MUO_Logger.log('匯入一般 JSON 成功，項目數: ' + sanitized.length);
                         showToast(`JSON 匯入成功（共 ${sanitized.length} 筆）！`, 'success');

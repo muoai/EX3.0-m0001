@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- 一般 JSON 匯入改為單一交易，中途失敗不再只寫入一部分。
+- 新增 Playwright 瀏覽器資料流程測試，CI 同步執行。
+
+### Security
+- **KI-1：** 強化備份匯入圖片白名單，要求 MIME 與 PNG／JPEG／GIF／WebP 實際檔案簽章一致；SVG、HTML、外部 URL 與不符簽章內容不顯示。圖片預覽與既有資料卡片在渲染時再次驗證圖片來源，避免舊資料繞過匯入檢查。
+- **KI-2：** 加密 .muo 匯入改以單一 IndexedDB readwrite transaction 執行清除與整批寫入；只有 transaction complete 才回報成功，發生錯誤時等待 abort 完成回滾後才回報失敗，保留原始資料。
+- 新增匯入安全與原子替換回歸測試，涵蓋資料替換成功、模擬寫入失敗回滾及圖片渲染入口檢查。
+
+
 ### Added
 - 建立專案 README、架構與開發文件。
 - 建立 Node.js 內建測試基線及 GitHub Actions 品質工作流程。

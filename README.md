@@ -28,6 +28,14 @@
 node --test
 ```
 
+瀏覽器資料流程測試（僅測試用相依套件，應用本身仍免安裝）：
+
+```bash
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
 ## 專案結構
 
 ```text
