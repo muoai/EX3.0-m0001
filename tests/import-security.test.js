@@ -39,3 +39,80 @@ test('整批替換必須在單一 readwrite transaction 內完成 clear 與 put'
   assert.match(method, /store\.clear\(\)/);
   assert.match(method, /store\.put\(item\)/);
 });
+
+
+function loadReplaceAllItems() {
+  const start = html.indexOf('replaceAllItems(items)');
+  const marker = '\n                }\n            };';
+  const end = html.indexOf(marker, start);
+  assert.ok(start >= 0 && end > start, '找不到完整 replaceAllItems 方法');
+  const methodSource = html.slice(start, end + '\n                }'.length);
+  return new Function('return ({' + methodSource + '})')().replaceAllItems;
+}
+
+function makeTransactionalDb(initialRows, failOnId = null) {
+  const db = { rows: new Map(initialRows.map(row => [row.id, row])) };
+  db.transaction = function () {
+    const tx = {
+      error: null,
+      oncomplete: null,
+      onerror: null,
+      onabort: null,
+      staged: new Map(db.rows),
+      aborted: false,
+      abort() {
+        if (this.aborted) return;
+        this.aborted = true;
+        this.error = this.error || new Error('AbortError');
+        queueMicrotask(() => {
+          if (this.onerror) this.onerror();
+          if (this.onabort) this.onabort();
+        });
+      }
+    };
+    const store = {
+      clear() { tx.staged.clear(); },
+      put(row) {
+        if (row.id === failOnId) {
+          tx.abort();
+          throw new Error('QuotaExceededError');
+        }
+        tx.staged.set(row.id, row);
+      }
+    };
+    tx.objectStore = () => store;
+    queueMicrotask(() => {
+      if (tx.aborted) return;
+      db.rows = tx.staged;
+      if (tx.oncomplete) tx.oncomplete();
+    });
+    return tx;
+  };
+  return db;
+}
+
+test('KI-2：交易中途寫入失敗時，原始資料完整保留', async () => {
+  const oldRows = [{ id: 'old-1', name: '原始資料 A' }, { id: 'old-2', name: '原始資料 B' }];
+  const db = makeTransactionalDb(oldRows, 'new-2');
+  const replaceAllItems = loadReplaceAllItems();
+  await assert.rejects(
+    replaceAllItems.call({ db }, [{ id: 'new-1' }, { id: 'new-2' }, { id: 'new-3' }]),
+    /AbortError|IndexedDB/
+  );
+  assert.deepEqual([...db.rows.values()], oldRows);
+});
+
+test('KI-2：整批匯入成功才會完整替換舊資料', async () => {
+  const oldRows = [{ id: 'old-1', name: '原始資料' }];
+  const newRows = [{ id: 'new-1', name: '匯入資料 A' }, { id: 'new-2', name: '匯入資料 B' }];
+  const db = makeTransactionalDb(oldRows);
+  const replaceAllItems = loadReplaceAllItems();
+  await replaceAllItems.call({ db }, newRows);
+  assert.deepEqual([...db.rows.values()], newRows);
+});
+
+test('KI-1：既有資料與暫存預覽也必須在渲染時重新驗證圖片 URL', () => {
+  assert.match(html, /this\.tempUploadedImages\.forEach\(\(src, idx\) => \{\s*if \(!isSafeImageDataUrl\(src\)\) return;/);
+  assert.match(html, /const coverImg = Array\.isArray\(item\.images\) \? item\.images\.find\(isSafeImageDataUrl\) \|\| '' : '';/);
+  assert.match(html, /const hasImg = Boolean\(coverImg\)/);
+});
