@@ -1980,6 +1980,22 @@
 
                         if (data && Array.isArray(data.items)) {
                             const sanitized = data.items.map(sanitizeItem).filter(Boolean);
+                            if (sanitized.length === 0 && data.items.length > 0) {
+                                throw new Error('備份內沒有可辨識的物品');
+                            }
+                            const currentCount = MUO_UI.itemsCache.length;
+                            if (sanitized.length === 0 && currentCount > 0) {
+                                const confirmed = await showConfirmDialog({
+                                    title: '空白備份確認',
+                                    message: `此備份沒有任何物品。還原後，目前的 ${currentCount} 項物品將全部刪除，且無法復原。`,
+                                    confirmText: '清空並還原'
+                                });
+                                if (!confirmed) {
+                                    MUO_Logger.log('已取消還原空白備份。');
+                                    showToast('已取消還原，資料未變更', 'info');
+                                    return;
+                                }
+                            }
                             // 先完成解密與資料正規化，再以單一原子交易替換資料。
                             await MUO_DB.replaceAllItems(sanitized);
                             await MUO_UI.refreshFromDB();
